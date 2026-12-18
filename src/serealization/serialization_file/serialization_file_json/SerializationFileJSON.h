@@ -7,10 +7,6 @@
 
 
 class SerializationFileJSON: public SerializationFileBase {
-private:
-    MyString fileName;
-    MyVector<uint8_t> data;
-    
 public:
     SerializationFileJSON(const MyString& fileName, 
         const MyVector<uint8_t>& data);
