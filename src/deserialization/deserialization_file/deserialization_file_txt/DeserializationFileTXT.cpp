@@ -1,0 +1,35 @@
+#include "src/deserialization/deserialization_file/deserialization_file_txt/DeserializationFileTXT.h"
+
+#include <fstream>
+#include <stdexcept>
+
+
+DeserializationFileTXT::DeserializationFileTXT(const MyString& fileName): DeserializationFileBase(fileName) {
+}
+
+MyVector<uint8_t> DeserializationFileTXT::deserialize() const {
+    std::ifstream file(this->fileName.getData());
+    if (!file.is_open()) {
+        throw std::runtime_error("Cannot open file for deserialization");
+    }
+
+    MyVector<uint8_t> data;
+
+    this->skipSpaces(file);
+    while (!this->isEnd(file)) {
+        data.pushBack(this->readByte(file));
+        this->skipSpaces(file);
+    }
+
+    file.close();
+
+    return data;
+}
+
+DeserializationFileType DeserializationFileTXT::getFileType() const {
+    return DeserializationFileType::DeserializationFileTXT;
+}
+
+DeserializationBase* DeserializationFileTXT::clone() const {
+    return new DeserializationFileTXT(*this);
+}
