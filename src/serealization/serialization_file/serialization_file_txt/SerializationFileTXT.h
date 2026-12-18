@@ -7,10 +7,6 @@
 
 
 class SerializationFileTXT: public SerializationFileBase {
-private:
-    MyString fileName;
-    MyVector<uint8_t> data;
-    
 public:
     SerializationFileTXT(const MyString& fileName, 
         const MyVector<uint8_t>& data);
