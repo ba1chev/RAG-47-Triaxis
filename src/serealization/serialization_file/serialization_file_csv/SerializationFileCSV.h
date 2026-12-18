@@ -7,10 +7,6 @@
 
 
 class SerializationFileCSV: public SerializationFileBase {
-private:
-    MyString fileName;
-    MyVector<uint8_t> data;
-    
 public:
     SerializationFileCSV(const MyString& fileName, 
         const MyVector<uint8_t>& data);
