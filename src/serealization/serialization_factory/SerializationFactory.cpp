@@ -1,27 +1,35 @@
 #include "src/serealization/serialization_factory/SerializationFactory.h"
 #include "src/serealization/serialization_file/serialization_file_factory/SerializationFileFactory.h"
+#include "src/serealization/serialization_console/serialization_console_factory/SerializationConsoleFactory.h"
 
 #include <cstdint>
 #include <stdexcept>
 
+
+MyVector<uint8_t> SerializationFactory::readData(std::istream& is) const {
+    MyVector<uint8_t> data;
+    size_t dataSize = 0;
+    is >> dataSize;
+
+    for (size_t i = 0; i < dataSize && is; i++) {
+        unsigned int byte = 0;
+        is >> byte;
+        if (byte > UINT8_MAX) {
+            throw std::runtime_error("Byte value out of range");
+        }
+        data.pushBack((uint8_t)byte);
+    }
+
+    return data;
+}
 
 SerializationBase* SerializationFactory::create(SerializationType type,
     std::istream& is) const {
     switch (type) {
         case SerializationType::SerializationFile: {
             MyString fileName;
-            MyVector<uint8_t> data;
-            size_t dataSize = 0;
-            is >> fileName >> dataSize;
-
-            for (size_t i = 0; i < dataSize && is; i++) {
-                unsigned int byte = 0;
-                is >> byte;
-                if (byte > UINT8_MAX) {
-                    throw std::runtime_error("Byte value out of range");
-                }
-                data.pushBack((uint8_t)byte);
-            }
+            is >> fileName;
+            MyVector<uint8_t> data = this->readData(is);
 
             int serializationFileTypeInt = 0;
             is >> serializationFileTypeInt;
@@ -35,6 +43,23 @@ SerializationBase* SerializationFactory::create(SerializationType type,
             SerializationFileFactory serializationFileFactory;
             return serializationFileFactory.create(
                 serializationFileType, fileName, data
+            );
+        }
+        case SerializationType::SerializationConsole: {
+            MyVector<uint8_t> data = this->readData(is);
+
+            int serializationConsoleTypeInt = 0;
+            is >> serializationConsoleTypeInt;
+            if (!is) {
+                throw std::runtime_error("Invalid serialization input");
+            }
+
+            SerializationConsoleType serializationConsoleType =
+                (SerializationConsoleType)serializationConsoleTypeInt;
+
+            SerializationConsoleFactory serializationConsoleFactory;
+            return serializationConsoleFactory.create(
+                serializationConsoleType, data
             );
         }
         default: {
