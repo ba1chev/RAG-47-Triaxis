@@ -1,0 +1,15 @@
+#pragma once
+
+#include <cstdint>
+#include "src/utils/my_vector/MyVector.hpp"
+#include "src/serealization/serialization_console/SerializationConsoleBase.h"
+
+
+class SerializationConsoleCSV: public SerializationConsoleBase {
+public:
+    SerializationConsoleCSV(const MyVector<uint8_t>& data);
+
+    void serialize() const override;
+    SerializationConsoleType getConsoleType() const override;
+    SerializationBase* clone() const override;
+};
