@@ -3,5 +3,5 @@
 
 enum class SerializationType {
     SerializationFile = 0,
-    SerializationSTDIO = 1
+    SerializationConsole = 1
 };
