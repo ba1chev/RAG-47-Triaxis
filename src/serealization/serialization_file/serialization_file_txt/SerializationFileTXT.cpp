@@ -5,9 +5,7 @@
 
 
 SerializationFileTXT::SerializationFileTXT(const MyString& fileName, 
-    const MyVector<uint8_t>& data) {
-    this->fileName = fileName;
-    this->data = data;
+    const MyVector<uint8_t>& data): SerializationFileBase(fileName, data) {
 }
 
 void SerializationFileTXT::serialize() const {
