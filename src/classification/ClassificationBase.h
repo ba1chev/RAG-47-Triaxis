@@ -1,0 +1,26 @@
+#pragma once
+
+#include <cstddef>
+#include "src/utils/my_vector/MyVector.hpp"
+#include "src/utils/my_matrix/MyMatrix.hpp"
+#include "src/classification/ClassificationType.h"
+
+
+class ClassificationBase {
+protected:
+    void validate(const MyMatrix<double>& inputs,
+        const MyVector<size_t>& labels) const;
+
+public:
+    virtual void fit(const MyMatrix<double>& inputs,
+        const MyVector<size_t>& labels) = 0;
+    void train(const MyMatrix<double>& inputs,
+        const MyVector<size_t>& labels);
+    virtual size_t predict(const MyVector<double>& input) const = 0;
+    double test(const MyMatrix<double>& inputs,
+        const MyVector<size_t>& labels) const;
+
+    virtual ClassificationType getType() const = 0;
+    virtual ClassificationBase* clone() const = 0;
+    virtual ~ClassificationBase() = default;
+};
