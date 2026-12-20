@@ -5,6 +5,7 @@
 
 
 bool DeserializationBase::isEnd(std::istream& is) const {
+    // a line ends at a newline or at the end of the input
     int ch = is.peek();
     return ch == std::char_traits<char>::eof() || ch == '\n';
 }
@@ -14,6 +15,7 @@ bool DeserializationBase::isEndOfFile(std::istream& is) const {
 }
 
 void DeserializationBase::skipSpaces(std::istream& is) const {
+    // skipping spaces on the current line without crossing a newline
     while (is.peek() == ' ' || is.peek() == '\t' || is.peek() == '\r') {
         is.get();
     }
@@ -31,6 +33,7 @@ uint8_t DeserializationBase::readByte(std::istream& is) const {
         throw std::runtime_error("Expected a byte value");
     }
 
+    // accumulating the decimal digits and failing as soon as the value exceeds 255
     unsigned int value = 0;
     while (std::isdigit(is.peek())) {
         value = value * 10 + (is.get() - '0');
