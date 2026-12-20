@@ -1,4 +1,4 @@
-#include "src/serealization/serialization_console/serialization_console_csv/SerializationConsoleCSV.h"
+#include "src/serialization/serialization_console/serialization_console_csv/SerializationConsoleCSV.h"
 
 #include <iostream>
 
