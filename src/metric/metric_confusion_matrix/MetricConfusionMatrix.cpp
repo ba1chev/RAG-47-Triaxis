@@ -15,6 +15,7 @@ MetricConfusionMatrix::MetricConfusionMatrix(
             "Count of predictions must match count of labels");
     }
 
+    // sizing the matrix by the largest class among labels and predictions
     size_t maxLabel = 0;
     for (size_t i = 0; i < labels.getSize(); i++) {
         if (labels[i] > maxLabel) {
@@ -26,6 +27,7 @@ MetricConfusionMatrix::MetricConfusionMatrix(
     }
     const size_t countOfClasses = maxLabel + 1;
 
+    // counting with rows as true labels and columns as predictions
     MyMatrix<size_t> counts(countOfClasses, countOfClasses);
     for (size_t i = 0; i < labels.getSize(); i++) {
         counts(labels[i], predictions[i]) += 1;
@@ -50,10 +52,12 @@ size_t MetricConfusionMatrix::getCountOfExamples() const {
 }
 
 size_t MetricConfusionMatrix::getTruePositives(const size_t label) const {
+    // treating classes outside the matrix as never occurring
     if (label >= this->countOfClasses) {
         return 0;
     }
 
+    // taking the true positives from the diagonal
     return this->counts[label][label];
 }
 
@@ -62,6 +66,7 @@ size_t MetricConfusionMatrix::getFalsePositives(const size_t label) const {
         return 0;
     }
 
+    // summing down the column of the label without the diagonal
     size_t falsePositives = 0;
     for (size_t i = 0; i < this->countOfClasses; i++) {
         if (i != label) {
@@ -77,6 +82,7 @@ size_t MetricConfusionMatrix::getFalseNegatives(const size_t label) const {
         return 0;
     }
 
+    // summing along the row of the label without the diagonal
     size_t falseNegatives = 0;
     for (size_t j = 0; j < this->countOfClasses; j++) {
         if (j != label) {
@@ -88,6 +94,7 @@ size_t MetricConfusionMatrix::getFalseNegatives(const size_t label) const {
 }
 
 bool MetricConfusionMatrix::isClassPresent(const size_t label) const {
+    // treating a class as present if it is a true label or a prediction
     return this->getTruePositives(label) > 0
         || this->getFalsePositives(label) > 0
         || this->getFalseNegatives(label) > 0;
