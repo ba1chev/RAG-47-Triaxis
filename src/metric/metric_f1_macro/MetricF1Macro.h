@@ -5,11 +5,9 @@
 
 
 class MetricF1Macro: public MetricBase {
-protected:
+public:
     double evaluate(
         const MetricConfusionMatrix& confusionMatrix) const override;
-
-public:
     MetricType getType() const override;
     MetricBase* clone() const override;
 };
