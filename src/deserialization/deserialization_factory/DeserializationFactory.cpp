@@ -9,6 +9,7 @@ DeserializationBase* DeserializationFactory::create(DeserializationType type,
     std::istream& is) const {
     switch (type) {
         case DeserializationType::DeserializationFile: {
+            // reading the file name and the file format
             MyString fileName;
             int deserializationFileTypeInt = 0;
             is >> fileName >> deserializationFileTypeInt;
@@ -19,12 +20,14 @@ DeserializationBase* DeserializationFactory::create(DeserializationType type,
             DeserializationFileType deserializationFileType =
                 (DeserializationFileType)deserializationFileTypeInt;
 
+            // creating the file deserializer through its factory
             DeserializationFileFactory deserializationFileFactory;
             return deserializationFileFactory.create(
                 deserializationFileType, fileName
             );
         }
         case DeserializationType::DeserializationConsole: {
+            // reading the console format
             int deserializationConsoleTypeInt = 0;
             is >> deserializationConsoleTypeInt;
             if (!is) {
@@ -34,6 +37,7 @@ DeserializationBase* DeserializationFactory::create(DeserializationType type,
             DeserializationConsoleType deserializationConsoleType =
                 (DeserializationConsoleType)deserializationConsoleTypeInt;
 
+            // creating the console deserializer through its factory
             DeserializationConsoleFactory deserializationConsoleFactory;
             return deserializationConsoleFactory.create(
                 deserializationConsoleType
