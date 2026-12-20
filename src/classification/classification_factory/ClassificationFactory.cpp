@@ -10,6 +10,7 @@
 
 
 size_t ClassificationFactory::readSize(std::istream& is) const {
+    // reading as a signed number because "-1" would wrap around in size_t
     long long value = 0;
     is >> value;
     if (!is || value < 0) {
@@ -40,6 +41,7 @@ ClassificationKNNDistance ClassificationFactory::readDistance(
     const ClassificationKNNDistanceType distanceType =
         (ClassificationKNNDistanceType)distanceTypeInt;
 
+    // mapping the distance type to its distance function
     switch (distanceType) {
         case ClassificationKNNDistanceType::ClassificationKNNDistanceEuclidean: {
             return euclideanDistance;
@@ -55,6 +57,7 @@ ClassificationKNNDistance ClassificationFactory::readDistance(
 
 MyVector<size_t> ClassificationFactory::readHiddenLayerSizes(
     std::istream& is) const {
+    // reading the count of hidden layers followed by the size of each one
     const size_t countOfHiddenLayers = this->readSize(is);
 
     MyVector<size_t> hiddenLayerSizes;
@@ -69,17 +72,20 @@ ClassificationBase* ClassificationFactory::create(ClassificationType type,
     std::istream& is) const {
     switch (type) {
         case ClassificationType::ClassificationKNN: {
+            // reading k followed by the distance type
             const size_t k = this->readSize(is);
             const ClassificationKNNDistance distance = this->readDistance(is);
 
             return new ClassificationKNN(k, distance);
         }
         case ClassificationType::ClassificationNaiveBayes: {
+            // reading the smoothing parameter
             const double alpha = this->readDouble(is);
 
             return new ClassificationNaiveBayes(alpha);
         }
         case ClassificationType::ClassificationSoftmaxRegression: {
+            // reading learning rate, epochs, batch size, l2 and seed
             const double learningRate = this->readDouble(is);
             const size_t countOfEpochs = this->readSize(is);
             const size_t batchSize = this->readSize(is);
@@ -90,6 +96,7 @@ ClassificationBase* ClassificationFactory::create(ClassificationType type,
                 countOfEpochs, batchSize, regularization, seed);
         }
         case ClassificationType::ClassificationMLP: {
+            // reading hidden layer sizes, then the softmax parameters
             const MyVector<size_t> hiddenLayerSizes =
                 this->readHiddenLayerSizes(is);
             const double learningRate = this->readDouble(is);
