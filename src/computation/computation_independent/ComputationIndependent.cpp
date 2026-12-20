@@ -1,7 +1,7 @@
-#include "src/computation/computation_independent/ComputationIndependent.h"
-
 #include <stdexcept>
 #include <utility>
+
+#include "src/computation/computation_independent/ComputationIndependent.h"
 
 
 ComputationIndependent::ComputationIndependent(
