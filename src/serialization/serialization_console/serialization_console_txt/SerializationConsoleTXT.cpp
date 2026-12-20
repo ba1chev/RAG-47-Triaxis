@@ -1,6 +1,6 @@
-#include "src/serialization/serialization_console/serialization_console_txt/SerializationConsoleTXT.h"
-
 #include <iostream>
+
+#include "src/serialization/serialization_console/serialization_console_txt/SerializationConsoleTXT.h"
 
 
 SerializationConsoleTXT::SerializationConsoleTXT(const MyVector<uint8_t>& data): SerializationConsoleBase(data) {
