@@ -5,6 +5,7 @@
 
 
 FeatureStructural::FeatureStructural() {
+    // splitting the word lists with the same tokenizer used for the questions
     this->questionWords = this->tokenizer.splitWords(
         "what who whom whose when where which why how");
     this->auxiliaryWords = this->tokenizer.splitWords(
@@ -47,10 +48,12 @@ bool FeatureStructural::isNumber(const MyString& word) const {
         }
     }
 
+    // treating an empty word as not a number
     return word.getSize() > 0;
 }
 
 bool FeatureStructural::isYear(const MyString& word) const {
+    // accepting four-digit numbers starting with 1 or 2 as years
     return this->isNumber(word) && word.getSize() == 4
         && (word[0] == '1' || word[0] == '2');
 }
@@ -58,6 +61,7 @@ bool FeatureStructural::isYear(const MyString& word) const {
 size_t FeatureStructural::findQuestionWordIndex(
     const MyVector<MyString>& words) const {
     const size_t countOfQuestionWords = this->questionWords.getSize();
+    // returning the first question word found anywhere in the question
     for (size_t i = 0; i < words.getSize(); i++) {
         for (size_t q = 0; q < countOfQuestionWords; q++) {
             if (words[i] == this->questionWords[q]) {
@@ -66,14 +70,17 @@ size_t FeatureStructural::findQuestionWordIndex(
         }
     }
 
+    // using the slot after the question words for yes/no questions
     if (!words.isEmpty() && this->contains(this->auxiliaryWords, words[0])) {
         return countOfQuestionWords;
     }
 
+    // using the last slot for all other questions
     return countOfQuestionWords + 1;
 }
 
 void FeatureStructural::learn(const MyVector<MyString>& questions) {
+    // finding the longest training question in words
     size_t newMaxCountOfWords = 0;
     for (size_t i = 0; i < questions.getSize(); i++) {
         const size_t countOfWords =
@@ -97,6 +104,7 @@ MyVector<double> FeatureStructural::transform(const MyString& question) const {
 
     const MyVector<MyString> words = this->tokenizer.splitWords(question);
 
+    // one-hot encoding the question word with yes/no and other slots
     const size_t countOfQuestionWordFeatures = this->questionWords.getSize() + 2;
     const size_t questionWordIndex = this->findQuestionWordIndex(words);
     MyVector<double> result(this->getCountOfFeatures());
@@ -104,10 +112,12 @@ MyVector<double> FeatureStructural::transform(const MyString& question) const {
         result.pushBack(q == questionWordIndex ? 1.0 : 0.0);
     }
 
+    // measuring the length relative to the longest training question
     const double length =
         (double)words.getSize() / (double)this->maxCountOfWords;
     result.pushBack(length < 1 ? length : 1.0);
 
+    // flagging numbers, years, months and relative time words
     bool hasNumber = false;
     bool hasYear = false;
     for (size_t i = 0; i < words.getSize(); i++) {
@@ -124,6 +134,7 @@ MyVector<double> FeatureStructural::transform(const MyString& question) const {
 }
 
 size_t FeatureStructural::getCountOfFeatures() const {
+    // counting the question words, yes/no, other, length and four flags
     return this->questionWords.getSize() + 7;
 }
 
