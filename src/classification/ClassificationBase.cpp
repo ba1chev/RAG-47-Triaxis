@@ -1,6 +1,6 @@
-#include "src/classification/ClassificationBase.h"
-
 #include <stdexcept>
+
+#include "src/classification/ClassificationBase.h"
 
 
 void ClassificationBase::validate(const MyMatrix<double>& inputs,
