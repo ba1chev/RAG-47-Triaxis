@@ -8,6 +8,7 @@
 
 
 size_t ComputationFactory::readSize(std::istream& is) const {
+    // reading a signed value so negative sizes are rejected
     long long value = 0;
     is >> value;
     if (!is || value < 0) {
@@ -34,6 +35,7 @@ ComputationFactory::readClassifications(std::istream& is,
 
     MyHeterogeneousVector<ClassificationBase> classifications;
     for (size_t i = 0; i < countOfClassifications; i++) {
+        // reading the type of every classification before its parameters
         int classificationTypeInt = 0;
         is >> classificationTypeInt;
         if (!is) {
@@ -53,6 +55,7 @@ ComputationBase* ComputationFactory::create(ComputationType type,
     std::istream& is) const {
     switch (type) {
         case ComputationType::ComputationIndependent: {
+            // reading the count of axes and one classification per axis
             const size_t countOfAxes = this->readSize(is);
             const MyHeterogeneousVector<ClassificationBase> classifications =
                 this->readClassifications(is, countOfAxes);
@@ -60,12 +63,14 @@ ComputationBase* ComputationFactory::create(ComputationType type,
             return new ComputationIndependent(classifications);
         }
         case ComputationType::ComputationJoint: {
+            // reading the single classification for the joint labels
             const MyHeterogeneousVector<ClassificationBase> classifications =
                 this->readClassifications(is, 1);
 
             return new ComputationJoint(classifications[0]);
         }
         case ComputationType::ComputationChain: {
+            // reading the count of axes, the order and the classifications
             const size_t countOfAxes = this->readSize(is);
             const MyVector<size_t> order = this->readOrder(is, countOfAxes);
             const MyHeterogeneousVector<ClassificationBase> classifications =
