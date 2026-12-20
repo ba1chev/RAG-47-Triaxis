@@ -1,10 +1,10 @@
+#include <stdexcept>
+
 #include "src/pipeline/pipeline_step/pipeline_step_factory/PipelineStepFactory.h"
 #include "src/pipeline/pipeline_step/pipeline_step_deserialization/PipelineStepDeserialization.h"
 #include "src/pipeline/pipeline_step/pipeline_step_serialization/PipelineStepSerialization.h"
 #include "src/pipeline/pipeline_step/pipeline_step_testing/PipelineStepTesting.h"
 #include "src/pipeline/pipeline_step/pipeline_step_training/PipelineStepTraining.h"
-
-#include <stdexcept>
 
 
 size_t PipelineStepFactory::readSize(std::istream& is) const {
