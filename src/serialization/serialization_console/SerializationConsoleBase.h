@@ -7,9 +7,6 @@
 
 
 class SerializationConsoleBase: public SerializationBase {
-protected:
-    MyVector<uint8_t> data;
-
 public:
     SerializationConsoleBase(const MyVector<uint8_t>& data);
 
