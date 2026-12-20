@@ -1,0 +1,24 @@
+data/train/questions.txt 0
+data/train/domain.txt 0
+data/train/type.txt 0
+data/train/dynamism.txt 0
+data/test/questions.txt 0
+data/test/domain.txt 0
+data/test/type.txt 0
+data/test/dynamism.txt 0
+2 0 2 2 1
+3 0 2 1 2 1.0 40 32 0.0001 47 2 1.0 40 32 0.0001 47 2 1.0 40 32 0.0001 47
+data/predictions_chain_domain.txt 0 0
+data/predictions_chain_type.txt 0 0
+data/predictions_chain_dynamism.txt 0 0
+0 0
+1 1
+2 1
+3 1
+4 2
+5 3
+6 3
+7 3
+0 0 0
+1 0 1
+2 0 2
