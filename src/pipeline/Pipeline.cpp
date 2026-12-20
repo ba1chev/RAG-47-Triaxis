@@ -14,6 +14,7 @@ MyVector<MyString> Pipeline::decodeQuestions(
 
     MyVector<MyString> questions;
     MyVector<char> question;
+    // splitting the bytes into questions on every new line
     for (size_t i = 0; i < data.getSize(); i++) {
         if (data[i] == 0) {
             throw std::runtime_error("Question data contains a zero byte");
@@ -23,6 +24,7 @@ MyVector<MyString> Pipeline::decodeQuestions(
             question.pushBack((char)data[i]);
         }
 
+        // closing the question on a new line or at the end, skipping empty ones
         const bool isLast = i + 1 == data.getSize();
         if ((data[i] == newLine || isLast) && !question.isEmpty()) {
             question.pushBack('\0');
@@ -35,6 +37,7 @@ MyVector<MyString> Pipeline::decodeQuestions(
 }
 
 MyVector<size_t> Pipeline::decodeLabels(const MyVector<uint8_t>& data) const {
+    // turning every byte into the label of one example
     MyVector<size_t> labels(data.getSize());
     for (size_t i = 0; i < data.getSize(); i++) {
         labels.pushBack(data[i]);
@@ -50,10 +53,12 @@ MyMatrix<size_t> Pipeline::appendColumn(const MyMatrix<size_t>& labels,
     }
 
     const size_t countOfCols = labels.getCountOfCols();
+    // allowing any size only for the first axis
     if (countOfCols > 0 && labels.getCountOfRows() != column.getSize()) {
         throw std::invalid_argument("Label axes must have the same size");
     }
 
+    // copying the old axes and adding the new one as the last column
     MyMatrix<size_t> result(column.getSize(), countOfCols + 1);
     for (size_t i = 0; i < column.getSize(); i++) {
         for (size_t k = 0; k < countOfCols; k++) {
@@ -73,6 +78,7 @@ MyVector<uint8_t> Pipeline::encodePredictions(const size_t modelIndex,
 
     const MyVector<size_t> column =
         this->predictions[modelIndex].getColumn(axis);
+    // storing every prediction of the axis as one byte
     MyVector<uint8_t> data(column.getSize());
     for (size_t i = 0; i < column.getSize(); i++) {
         if (column[i] > UINT8_MAX) {
@@ -87,6 +93,7 @@ MyVector<uint8_t> Pipeline::encodePredictions(const size_t modelIndex,
 double Pipeline::computeExactProfileRate(const MyMatrix<size_t>& predictions,
     const MyMatrix<size_t>& labels) const {
     size_t countOfExact = 0;
+    // counting the examples with every axis predicted correctly
     for (size_t i = 0; i < labels.getCountOfRows(); i++) {
         bool isExact = true;
         for (size_t k = 0; k < labels.getCountOfCols(); k++) {
@@ -106,6 +113,7 @@ void Pipeline::printResults(const MyMatrix<double>& results) const {
     const size_t countOfMetrics = this->metrics.getSize();
     const size_t countOfAxes = this->testLabels.getCountOfCols();
 
+    // printing the header with one column per axis and metric
     std::cout << std::setw(6) << "model" << std::setw(9) << "feature"
         << std::setw(13) << "computation";
     for (size_t k = 0; k < countOfAxes; k++) {
@@ -115,8 +123,10 @@ void Pipeline::printResults(const MyMatrix<double>& results) const {
     }
     std::cout << std::setw(10) << "exact" << std::endl;
 
+    // printing one row per model with four decimals
     std::cout << std::fixed << std::setprecision(4);
     for (size_t i = 0; i < results.getCountOfRows(); i++) {
+        // getting the feature and the computation back from the model index
         std::cout << std::setw(6) << i
             << std::setw(9) << i / countOfComputations
             << std::setw(13) << i % countOfComputations;
@@ -163,6 +173,7 @@ void Pipeline::load(const size_t deserializationIndex,
     const MyVector<uint8_t> data =
         this->deserializations[deserializationIndex].deserialize();
 
+    // decoding the bytes as questions or as a new label axis
     switch (target) {
         case PipelineDataType::PipelineDataTrainQuestions: {
             this->trainQuestions = this->decodeQuestions(data);
@@ -194,12 +205,16 @@ void Pipeline::train() {
             "Pipeline needs at least one feature and one computation");
     }
 
+    // training new models so a failure keeps the old ones
     MyHeterogeneousVector<ComputationBase> newModels;
     for (size_t f = 0; f < this->features.getSize(); f++) {
+        // fitting every feature on the train questions
         this->features[f].fit(this->trainQuestions);
         const MyMatrix<double> inputs =
             this->features[f].transformAll(this->trainQuestions);
 
+        // training a copy of every computation on the feature
+        // so model index is feature * countOfComputations + computation
         for (size_t c = 0; c < this->computations.getSize(); c++) {
             newModels.pushBack(this->computations[c]);
             newModels[newModels.getSize() - 1].train(inputs, this->trainLabels);
@@ -207,6 +222,7 @@ void Pipeline::train() {
     }
 
     this->models = std::move(newModels);
+    // clearing the old predictions since they belong to the old models
     this->predictions = MyVector<MyMatrix<size_t>>();
 }
 
@@ -223,6 +239,8 @@ void Pipeline::test() {
     const size_t countOfMetrics = this->metrics.getSize();
     const size_t countOfAxes = this->testLabels.getCountOfCols();
 
+    // keeping one row per model with axis * countOfMetrics + metric columns
+    // and the exact profile rate in the last column
     MyVector<MyMatrix<size_t>> newPredictions(this->models.getSize());
     MyMatrix<double> results(this->models.getSize(),
         countOfAxes * countOfMetrics + 1);
@@ -235,6 +253,7 @@ void Pipeline::test() {
             MyMatrix<size_t> modelPredictions =
                 this->models[modelIndex].predictAll(inputs);
 
+            // checking that every test example and axis is predicted
             if (modelPredictions.getCountOfRows()
                     != this->testLabels.getCountOfRows()
                 || modelPredictions.getCountOfCols() != countOfAxes) {
@@ -242,6 +261,7 @@ void Pipeline::test() {
                     "Predictions must match the test labels");
             }
 
+            // computing every metric on every axis separately
             for (size_t k = 0; k < countOfAxes; k++) {
                 const MyVector<size_t> predictedAxis =
                     modelPredictions.getColumn(k);
@@ -254,6 +274,7 @@ void Pipeline::test() {
                 }
             }
 
+            // comparing whole profiles for the last column
             results(modelIndex, countOfAxes * countOfMetrics) =
                 this->computeExactProfileRate(modelPredictions,
                     this->testLabels);
@@ -261,6 +282,7 @@ void Pipeline::test() {
         }
     }
 
+    // keeping the predictions so they can be saved later
     this->predictions = std::move(newPredictions);
     this->printResults(results);
 }
