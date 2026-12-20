@@ -32,16 +32,18 @@ void ClassificationBase::train(const MyMatrix<double>& inputs,
     this->fit(inputs, labels);
 }
 
-double ClassificationBase::test(const MyMatrix<double>& inputs,
-    const MyVector<size_t>& labels) const {
-    this->validate(inputs, labels);
-
-    size_t correct = 0;
+MyVector<size_t> ClassificationBase::predictAll(
+    const MyMatrix<double>& inputs) const {
+    MyVector<size_t> predictions(inputs.getCountOfRows());
     for (size_t i = 0; i < inputs.getCountOfRows(); i++) {
-        if (this->predict(inputs[i]) == labels[i]) {
-            correct += 1;
-        }
+        predictions.pushBack(this->predict(inputs[i]));
     }
 
-    return (double)correct / (double)inputs.getCountOfRows();
+    return predictions;
+}
+
+double ClassificationBase::test(const MyMatrix<double>& inputs,
+    const MyVector<size_t>& labels, const MetricBase& metric) const {
+    this->validate(inputs, labels);
+    return metric.compute(this->predictAll(inputs), labels);
 }
