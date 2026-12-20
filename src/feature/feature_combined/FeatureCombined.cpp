@@ -15,6 +15,7 @@ FeatureCombined::FeatureCombined(
 }
 
 void FeatureCombined::learn(const MyVector<MyString>& questions) {
+    // fitting a copy so the features stay unchanged if one of them throws
     MyHeterogeneousVector<FeatureBase> fitted(this->features);
     for (size_t i = 0; i < fitted.getSize(); i++) {
         fitted[i].fit(questions);
@@ -24,6 +25,7 @@ void FeatureCombined::learn(const MyVector<MyString>& questions) {
 }
 
 MyVector<double> FeatureCombined::transform(const MyString& question) const {
+    // concatenating the vectors of all features in order
     MyVector<double> result(this->getCountOfFeatures());
     for (size_t i = 0; i < this->features.getSize(); i++) {
         const MyVector<double> part = this->features[i].transform(question);
