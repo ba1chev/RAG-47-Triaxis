@@ -1,7 +1,7 @@
-#include "src/serialization/serialization_file/serialization_file_txt/SerializationFileTXT.h"
-
 #include <fstream>
 #include <stdexcept>
+
+#include "src/serialization/serialization_file/serialization_file_txt/SerializationFileTXT.h"
 
 
 SerializationFileTXT::SerializationFileTXT(const MyString& fileName,
