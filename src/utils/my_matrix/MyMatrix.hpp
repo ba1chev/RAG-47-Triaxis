@@ -22,7 +22,8 @@ public:
     MyMatrix operator * (const MyMatrix& other) const;
 
     const MyVector<T>& operator [] (const size_t index) const;
-    MyVector<T>& operator [] (const size_t index);
+    const T& operator () (const size_t row, const size_t col) const;
+    T& operator () (const size_t row, const size_t col);
 
     size_t getCountOfRows() const;
     size_t getCountOfCols() const;
@@ -124,12 +125,21 @@ const MyVector<T>& MyMatrix<T>::operator [] (const size_t index) const {
 }
 
 template <class T>
-MyVector<T>& MyMatrix<T>::operator [] (const size_t index) {
-    if (index >= this->countOfRows) {
+const T& MyMatrix<T>::operator () (const size_t row, const size_t col) const {
+    if (row >= this->countOfRows || col >= this->countOfCols) {
         throw std::out_of_range("MyMatrix index out of range");
     }
 
-    return this->data[index];
+    return this->data[row][col];
+}
+
+template <class T>
+T& MyMatrix<T>::operator () (const size_t row, const size_t col) {
+    if (row >= this->countOfRows || col >= this->countOfCols) {
+        throw std::out_of_range("MyMatrix index out of range");
+    }
+
+    return this->data[row][col];
 }
 
 template <class T>
