@@ -28,7 +28,7 @@ MetricConfusionMatrix::MetricConfusionMatrix(
 
     MyMatrix<size_t> counts(countOfClasses, countOfClasses);
     for (size_t i = 0; i < labels.getSize(); i++) {
-        counts[labels[i]][predictions[i]] += 1;
+        counts(labels[i], predictions[i]) += 1;
     }
 
     this->counts = std::move(counts);
