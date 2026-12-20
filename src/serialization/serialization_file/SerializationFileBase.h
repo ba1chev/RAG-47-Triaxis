@@ -10,7 +10,6 @@
 class SerializationFileBase: public SerializationBase {
 protected:
     MyString fileName;
-    MyVector<uint8_t> data;
 
 public:
     SerializationFileBase(const MyString& fileName,
