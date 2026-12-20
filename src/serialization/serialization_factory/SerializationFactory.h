@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+
 #include "src/serialization/serialization_factory/SerializationFactoryBase.h"
 
 
