@@ -1,6 +1,6 @@
-#include "src/computation/ComputationBase.h"
-
 #include <stdexcept>
+
+#include "src/computation/ComputationBase.h"
 
 
 void ComputationBase::validate(const MyMatrix<double>& inputs,
