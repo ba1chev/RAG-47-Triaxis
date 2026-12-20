@@ -3,6 +3,7 @@
 #include <fstream>
 #include <iostream>
 #include <sstream>
+
 #include "src/pipeline/Pipeline.h"
 #include "src/pipeline/pipeline_step/pipeline_step_factory/PipelineStepFactory.h"
 #include "src/deserialization/deserialization_factory/DeserializationFactory.h"
