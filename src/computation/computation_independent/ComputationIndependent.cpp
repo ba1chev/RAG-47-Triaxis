@@ -21,6 +21,7 @@ void ComputationIndependent::fit(const MyMatrix<double>& inputs,
             "Count of classifications must match count of label axes");
     }
 
+    // training one classification per axis on a copy so a failure is safe
     MyHeterogeneousVector<ClassificationBase> trained(this->classifications);
     for (size_t k = 0; k < trained.getSize(); k++) {
         trained[k].train(inputs, labels.getColumn(k));
@@ -32,6 +33,7 @@ void ComputationIndependent::fit(const MyMatrix<double>& inputs,
 MyVector<size_t> ComputationIndependent::predict(
     const MyVector<double>& input) const {
     MyVector<size_t> profile(this->classifications.getSize());
+    // predicting every axis on its own
     for (size_t k = 0; k < this->classifications.getSize(); k++) {
         profile.pushBack(this->classifications[k].predict(input));
     }
