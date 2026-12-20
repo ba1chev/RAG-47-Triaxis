@@ -2,8 +2,8 @@
 
 #include <cstdint>
 #include "src/utils/my_vector/MyVector.hpp"
-#include "src/serealization/SerializationBase.h"
-#include "src/serealization/serialization_console/SerializationConsoleType.h"
+#include "src/serialization/SerializationBase.h"
+#include "src/serialization/serialization_console/SerializationConsoleType.h"
 
 
 class SerializationConsoleBase: public SerializationBase {
