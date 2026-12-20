@@ -3,7 +3,7 @@
 #include <iostream>
 #include "src/utils/my_string/MyString.h"
 #include "src/utils/my_vector/MyVector.hpp"
-#include "src/serealization/serialization_file/SerializationFileBase.h"
+#include "src/serialization/serialization_file/SerializationFileBase.h"
 
 
 class SerializationFactoryBase {
