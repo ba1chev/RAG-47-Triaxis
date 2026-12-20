@@ -16,6 +16,7 @@ void ClassificationBase::validate(const MyMatrix<double>& inputs,
 }
 
 size_t ClassificationBase::countClasses(const MyVector<size_t>& labels) const {
+    // counting classes as the largest label plus one since labels start at zero
     size_t maxLabel = 0;
     for (size_t i = 0; i < labels.getSize(); i++) {
         if (labels[i] > maxLabel) {
