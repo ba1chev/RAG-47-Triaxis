@@ -1,7 +1,7 @@
-#include "src/deserialization/deserialization_console/deserialization_console_csv/DeserializationConsoleCSV.h"
-
 #include <iostream>
 #include <stdexcept>
+
+#include "src/deserialization/deserialization_console/deserialization_console_csv/DeserializationConsoleCSV.h"
 
 
 MyVector<uint8_t> DeserializationConsoleCSV::deserialize() const {
