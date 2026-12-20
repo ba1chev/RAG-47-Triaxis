@@ -1,10 +1,10 @@
-#include "src/serealization/serialization_file/serialization_file_csv/SerializationFileCSV.h"
+#include "src/serialization/serialization_file/serialization_file_csv/SerializationFileCSV.h"
 
 #include <fstream>
 #include <stdexcept>
 
 
-SerializationFileCSV::SerializationFileCSV(const MyString& fileName, 
+SerializationFileCSV::SerializationFileCSV(const MyString& fileName,
     const MyVector<uint8_t>& data): SerializationFileBase(fileName, data) {
 }
 
