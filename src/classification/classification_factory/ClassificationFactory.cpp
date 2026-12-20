@@ -1,3 +1,5 @@
+#include <stdexcept>
+
 #include "src/classification/classification_factory/ClassificationFactory.h"
 #include "src/classification/classification_knn/ClassificationKNN.h"
 #include "src/classification/classification_knn/classification_knn_distance/ClassificationKNNDistanceType.h"
@@ -5,8 +7,6 @@
 #include "src/classification/classification_softmax_regression/ClassificationSoftmaxRegression.h"
 #include "src/classification/classification_mlp/ClassificationMLP.h"
 #include "src/classification/classification_most_frequent/ClassificationMostFrequent.h"
-
-#include <stdexcept>
 
 
 size_t ClassificationFactory::readSize(std::istream& is) const {
