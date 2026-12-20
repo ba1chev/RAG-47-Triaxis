@@ -1,4 +1,4 @@
-#include "src/serealization/serialization_console/SerializationConsoleBase.h"
+#include "src/serialization/serialization_console/SerializationConsoleBase.h"
 
 
 SerializationConsoleBase::SerializationConsoleBase(const MyVector<uint8_t>& data) {
