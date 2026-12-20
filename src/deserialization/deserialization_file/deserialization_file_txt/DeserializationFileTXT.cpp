@@ -15,6 +15,7 @@ MyVector<uint8_t> DeserializationFileTXT::deserialize() const {
 
     MyVector<uint8_t> data;
 
+    // reading whitespace separated values until the end of the file
     this->skipSpacesAndNewLines(file);
     while (!this->isEndOfFile(file)) {
         data.pushBack(this->readByte(file));
