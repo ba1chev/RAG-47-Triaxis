@@ -204,7 +204,7 @@ template <class V>
 std::ostream& operator << (std::ostream& os, const MyMatrix<V>& matrix) {
     os << matrix.countOfRows << ' ' << matrix.countOfCols;
     for (size_t i = 0; i < matrix.countOfRows; i++) {
-        os << '\n';
+        os << std::endl;
         for (size_t j = 0; j < matrix.countOfCols; j++) {
             if (j > 0) {
                 os << ' ';
