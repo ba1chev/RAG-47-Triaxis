@@ -27,6 +27,7 @@ public:
 
     size_t getCountOfRows() const;
     size_t getCountOfCols() const;
+    MyVector<T> getColumn(const size_t index) const;
     MyMatrix transpose() const;
 
     template <class V>
@@ -150,6 +151,20 @@ size_t MyMatrix<T>::getCountOfRows() const {
 template <class T>
 size_t MyMatrix<T>::getCountOfCols() const {
     return this->countOfCols;
+}
+
+template <class T>
+MyVector<T> MyMatrix<T>::getColumn(const size_t index) const {
+    if (index >= this->countOfCols) {
+        throw std::out_of_range("MyMatrix index out of range");
+    }
+
+    MyVector<T> column(this->countOfRows);
+    for (size_t i = 0; i < this->countOfRows; i++) {
+        column.pushBack(this->data[i][index]);
+    }
+
+    return column;
 }
 
 template <class T>
