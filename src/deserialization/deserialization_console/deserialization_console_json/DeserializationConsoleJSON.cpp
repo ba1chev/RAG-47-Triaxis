@@ -1,7 +1,7 @@
-#include "src/deserialization/deserialization_console/deserialization_console_json/DeserializationConsoleJSON.h"
-
 #include <iostream>
 #include <stdexcept>
+
+#include "src/deserialization/deserialization_console/deserialization_console_json/DeserializationConsoleJSON.h"
 
 
 MyVector<uint8_t> DeserializationConsoleJSON::deserialize() const {
