@@ -91,13 +91,7 @@ void ClassificationNaiveBayes::fit(const MyMatrix<double>& inputs,
         this->validateWordCounts(inputs[i]);
     }
 
-    size_t maxLabel = 0;
-    for (size_t i = 0; i < countOfRows; i++) {
-        if (labels[i] > maxLabel) {
-            maxLabel = labels[i];
-        }
-    }
-    const size_t countOfClasses = maxLabel + 1;
+    const size_t countOfClasses = this->countClasses(labels);
 
     const MyVector<size_t> countOfMessages =
         this->countMessages(labels, countOfClasses);
