@@ -1,7 +1,7 @@
-#include "src/feature/feature_combined/FeatureCombined.h"
-
 #include <stdexcept>
 #include <utility>
+
+#include "src/feature/feature_combined/FeatureCombined.h"
 
 
 FeatureCombined::FeatureCombined(
