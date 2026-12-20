@@ -17,6 +17,7 @@ void ComputationBase::validate(const MyMatrix<double>& inputs,
 
 size_t ComputationBase::countClasses(const MyMatrix<size_t>& labels,
     const size_t axis) const {
+    // labels start from zero so the count is the largest label plus one
     size_t maxLabel = 0;
     for (size_t i = 0; i < labels.getCountOfRows(); i++) {
         if (labels(i, axis) > maxLabel) {
@@ -37,6 +38,7 @@ MyMatrix<size_t> ComputationBase::predictAll(
     const MyMatrix<double>& inputs) const {
     MyMatrix<size_t> predictions(inputs.getCountOfRows(),
         this->getCountOfAxes());
+    // predicting the profile of every row as one row of the matrix
     for (size_t i = 0; i < inputs.getCountOfRows(); i++) {
         const MyVector<size_t> profile = this->predict(inputs[i]);
         for (size_t k = 0; k < profile.getSize(); k++) {
