@@ -1,8 +1,8 @@
-#include "src/classification/classification_softmax_regression/ClassificationSoftmaxRegression.h"
-
 #include <cmath>
 #include <stdexcept>
 #include <utility>
+
+#include "src/classification/classification_softmax_regression/ClassificationSoftmaxRegression.h"
 
 
 MyVector<double> ClassificationSoftmaxRegression::computeScores(
