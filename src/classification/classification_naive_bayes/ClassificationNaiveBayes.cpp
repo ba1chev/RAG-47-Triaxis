@@ -5,12 +5,93 @@
 #include <utility>
 
 
+void ClassificationNaiveBayes::validateWordCounts(
+    const MyVector<double>& wordCounts) const {
+    for (size_t j = 0; j < wordCounts.getSize(); j++) {
+        if (wordCounts[j] < 0) {
+            throw std::invalid_argument("Word counts must be non-negative");
+        }
+    }
+}
+
+MyVector<size_t> ClassificationNaiveBayes::countMessages(
+    const MyVector<size_t>& labels, const size_t countOfClasses) const {
+    MyVector<size_t> countOfMessages(countOfClasses);
+    for (size_t c = 0; c < countOfClasses; c++) {
+        countOfMessages.pushBack(0);
+    }
+
+    for (size_t i = 0; i < labels.getSize(); i++) {
+        countOfMessages[labels[i]] += 1;
+    }
+
+    return countOfMessages;
+}
+
+MyMatrix<double> ClassificationNaiveBayes::countWords(
+    const MyMatrix<double>& inputs, const MyVector<size_t>& labels,
+    const size_t countOfClasses) const {
+    MyMatrix<double> wordCounts(countOfClasses, inputs.getCountOfCols());
+    for (size_t i = 0; i < inputs.getCountOfRows(); i++) {
+        const size_t label = labels[i];
+        for (size_t j = 0; j < inputs.getCountOfCols(); j++) {
+            wordCounts[label][j] += inputs[i][j];
+        }
+    }
+
+    return wordCounts;
+}
+
+MyVector<double> ClassificationNaiveBayes::computePriors(
+    const MyVector<size_t>& countOfMessages,
+    const size_t countOfAllMessages) const {
+    MyVector<double> priors(countOfMessages.getSize());
+    for (size_t c = 0; c < countOfMessages.getSize(); c++) {
+        priors.pushBack(
+            (double)countOfMessages[c] / (double)countOfAllMessages);
+    }
+
+    return priors;
+}
+
+MyMatrix<double> ClassificationNaiveBayes::computeLikelihoods(
+    const MyMatrix<double>& wordCounts) const {
+    const size_t countOfClasses = wordCounts.getCountOfRows();
+    const size_t countOfWords = wordCounts.getCountOfCols();
+
+    MyMatrix<double> likelihoods(countOfClasses, countOfWords);
+    for (size_t c = 0; c < countOfClasses; c++) {
+        double countOfAllWords = 0;
+        for (size_t j = 0; j < countOfWords; j++) {
+            countOfAllWords += wordCounts[c][j];
+        }
+
+        const double denominator =
+            countOfAllWords + this->alpha * (double)countOfWords;
+        for (size_t j = 0; j < countOfWords; j++) {
+            likelihoods[c][j] = (wordCounts[c][j] + this->alpha) / denominator;
+        }
+    }
+
+    return likelihoods;
+}
+
+ClassificationNaiveBayes::ClassificationNaiveBayes(const double alpha) {
+    if (alpha <= 0) {
+        throw std::invalid_argument("Alpha must be greater than zero");
+    }
+
+    this->alpha = alpha;
+}
+
 void ClassificationNaiveBayes::fit(const MyMatrix<double>& inputs,
     const MyVector<size_t>& labels) {
     this->validate(inputs, labels);
 
     const size_t countOfRows = inputs.getCountOfRows();
-    const size_t countOfFeatures = inputs.getCountOfCols();
+    for (size_t i = 0; i < countOfRows; i++) {
+        this->validateWordCounts(inputs[i]);
+    }
 
     size_t maxLabel = 0;
     for (size_t i = 0; i < countOfRows; i++) {
@@ -20,59 +101,19 @@ void ClassificationNaiveBayes::fit(const MyMatrix<double>& inputs,
     }
     const size_t countOfClasses = maxLabel + 1;
 
-    MyVector<size_t> classCounts(countOfClasses);
-    for (size_t c = 0; c < countOfClasses; c++) {
-        classCounts.pushBack(0);
-    }
+    const MyVector<size_t> countOfMessages =
+        this->countMessages(labels, countOfClasses);
+    const MyMatrix<double> wordCounts =
+        this->countWords(inputs, labels, countOfClasses);
 
-    MyMatrix<double> means(countOfClasses, countOfFeatures);
-    for (size_t i = 0; i < countOfRows; i++) {
-        const size_t label = labels[i];
-        classCounts[label] += 1;
-        for (size_t j = 0; j < countOfFeatures; j++) {
-            means[label][j] += inputs[i][j];
-        }
-    }
-
-    for (size_t c = 0; c < countOfClasses; c++) {
-        if (classCounts[c] == 0) {
-            continue;
-        }
-        for (size_t j = 0; j < countOfFeatures; j++) {
-            means[c][j] /= (double)classCounts[c];
-        }
-    }
-
-    MyMatrix<double> variances(countOfClasses, countOfFeatures);
-    for (size_t i = 0; i < countOfRows; i++) {
-        const size_t label = labels[i];
-        for (size_t j = 0; j < countOfFeatures; j++) {
-            const double difference = inputs[i][j] - means[label][j];
-            variances[label][j] += difference * difference;
-        }
-    }
-
-    const double epsilon = 1e-9;
-    for (size_t c = 0; c < countOfClasses; c++) {
-        for (size_t j = 0; j < countOfFeatures; j++) {
-            if (classCounts[c] > 0) {
-                variances[c][j] /= (double)classCounts[c];
-            }
-            variances[c][j] += epsilon;
-        }
-    }
-
-    MyVector<double> priors(countOfClasses);
-    for (size_t c = 0; c < countOfClasses; c++) {
-        priors.pushBack((double)classCounts[c] / (double)countOfRows);
-    }
+    MyVector<double> priors =
+        this->computePriors(countOfMessages, countOfRows);
+    MyMatrix<double> likelihoods = this->computeLikelihoods(wordCounts);
 
     this->countOfClasses = countOfClasses;
-    this->countOfFeatures = countOfFeatures;
-    this->classCounts = std::move(classCounts);
+    this->countOfWords = inputs.getCountOfCols();
     this->priors = std::move(priors);
-    this->means = std::move(means);
-    this->variances = std::move(variances);
+    this->likelihoods = std::move(likelihoods);
 }
 
 size_t ClassificationNaiveBayes::predict(const MyVector<double>& input) const {
@@ -80,27 +121,25 @@ size_t ClassificationNaiveBayes::predict(const MyVector<double>& input) const {
         throw std::runtime_error("Model is not trained");
     }
 
-    if (input.getSize() != this->countOfFeatures) {
+    if (input.getSize() != this->countOfWords) {
         throw std::invalid_argument(
-            "Input size does not match count of features");
+            "Input size does not match count of words");
     }
 
-    const double pi = std::acos(-1.0);
+    this->validateWordCounts(input);
+
     bool hasResult = false;
     size_t result = 0;
     double bestScore = 0;
 
     for (size_t c = 0; c < this->countOfClasses; c++) {
-        if (this->classCounts[c] == 0) {
+        if (this->priors[c] == 0) {
             continue;
         }
 
         double score = std::log(this->priors[c]);
-        for (size_t j = 0; j < this->countOfFeatures; j++) {
-            const double variance = this->variances[c][j];
-            const double difference = input[j] - this->means[c][j];
-            score -= 0.5 * std::log(2 * pi * variance);
-            score -= difference * difference / (2 * variance);
+        for (size_t j = 0; j < this->countOfWords; j++) {
+            score += input[j] * std::log(this->likelihoods[c][j]);
         }
 
         if (!hasResult || score > bestScore) {
