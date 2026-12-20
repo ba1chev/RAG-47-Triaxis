@@ -15,6 +15,7 @@ MyVector<uint8_t> DeserializationFileCSV::deserialize() const {
 
     MyVector<uint8_t> data;
 
+    // reading the first value and then a comma before every next value
     this->skipSpacesAndNewLines(file);
     if (!this->isEndOfFile(file)) {
         data.pushBack(this->readByte(file));
