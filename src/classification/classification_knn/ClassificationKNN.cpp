@@ -20,6 +20,7 @@ ClassificationKNN::ClassificationKNN(const size_t k,
 
 void ClassificationKNN::fit(const MyMatrix<double>& inputs,
     const MyVector<size_t>& labels) {
+    // storing the training set because knn does its work at prediction time
     this->inputs = inputs;
     this->labels = labels;
     this->countOfClasses = this->countClasses(labels);
@@ -36,6 +37,7 @@ size_t ClassificationKNN::predict(const MyVector<double>& input) const {
             "Input size does not match count of features");
     }
 
+    // computing the distance from the input to every training row
     MyVector<double> distances(countOfRows);
     MyVector<size_t> indices(countOfRows);
     for (size_t i = 0; i < countOfRows; i++) {
@@ -43,6 +45,7 @@ size_t ClassificationKNN::predict(const MyVector<double>& input) const {
         indices.pushBack(i);
     }
 
+    // selecting the k nearest by partial selection sort instead of full sort
     const size_t countOfNeighbours =
         this->k < countOfRows ? this->k : countOfRows;
     for (size_t i = 0; i < countOfNeighbours; i++) {
@@ -56,6 +59,7 @@ size_t ClassificationKNN::predict(const MyVector<double>& input) const {
         std::swap(indices[i], indices[nearest]);
     }
 
+    // counting how many of the nearest neighbours vote for each class
     MyVector<size_t> votes(this->countOfClasses);
     for (size_t i = 0; i < this->countOfClasses; i++) {
         votes.pushBack(0);
@@ -70,6 +74,7 @@ size_t ClassificationKNN::predict(const MyVector<double>& input) const {
         }
     }
 
+    // breaking ties in favour of the class whose neighbour is closest
     size_t result = this->labels[indices[0]];
     for (size_t i = 0; i < countOfNeighbours; i++) {
         const size_t label = this->labels[indices[i]];
