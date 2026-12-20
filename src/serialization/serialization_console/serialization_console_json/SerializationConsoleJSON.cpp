@@ -15,7 +15,7 @@ void SerializationConsoleJSON::serialize() const {
         std::cout << static_cast<unsigned int>(this->data[i]);
     }
     std::cout << ']';
-    std::cout << '\n';
+    std::cout << std::endl;
 }
 
 SerializationConsoleType SerializationConsoleJSON::getConsoleType() const {
