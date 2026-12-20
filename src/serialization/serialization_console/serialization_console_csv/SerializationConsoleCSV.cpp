@@ -1,6 +1,6 @@
-#include "src/serialization/serialization_console/serialization_console_csv/SerializationConsoleCSV.h"
-
 #include <iostream>
+
+#include "src/serialization/serialization_console/serialization_console_csv/SerializationConsoleCSV.h"
 
 
 SerializationConsoleCSV::SerializationConsoleCSV(const MyVector<uint8_t>& data): SerializationConsoleBase(data) {
