@@ -1,7 +1,7 @@
-#include "src/classification/classification_knn/ClassificationKNN.h"
-
 #include <stdexcept>
 #include <utility>
+
+#include "src/classification/classification_knn/ClassificationKNN.h"
 
 
 ClassificationKNN::ClassificationKNN(const size_t k,
