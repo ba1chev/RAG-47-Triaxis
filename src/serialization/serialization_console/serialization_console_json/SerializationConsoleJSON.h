@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+
 #include "src/utils/my_vector/MyVector.hpp"
 #include "src/serialization/serialization_console/SerializationConsoleBase.h"
 
