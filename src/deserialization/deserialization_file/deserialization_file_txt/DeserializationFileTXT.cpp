@@ -15,10 +15,10 @@ MyVector<uint8_t> DeserializationFileTXT::deserialize() const {
 
     MyVector<uint8_t> data;
 
-    this->skipSpaces(file);
-    while (!this->isEnd(file)) {
+    this->skipSpacesAndNewLines(file);
+    while (!this->isEndOfFile(file)) {
         data.pushBack(this->readByte(file));
-        this->skipSpaces(file);
+        this->skipSpacesAndNewLines(file);
     }
 
     file.close();
