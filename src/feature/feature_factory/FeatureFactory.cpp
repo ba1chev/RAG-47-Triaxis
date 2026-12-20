@@ -7,6 +7,7 @@
 
 
 size_t FeatureFactory::readSize(std::istream& is) const {
+    // reading as signed so negative input is rejected instead of wrapping
     long long value = 0;
     is >> value;
     if (!is || value < 0) {
@@ -28,6 +29,7 @@ FeatureType FeatureFactory::readType(std::istream& is) const {
 
 MyHeterogeneousVector<FeatureBase> FeatureFactory::readFeatures(
     std::istream& is) const {
+    // reading the count followed by a type and description for every feature
     const size_t countOfFeatures = this->readSize(is);
 
     MyHeterogeneousVector<FeatureBase> features;
@@ -51,6 +53,7 @@ FeatureBase* FeatureFactory::create(FeatureType type, std::istream& is) const {
             return new FeatureStructural();
         }
         case FeatureType::FeatureCombined: {
+            // reading the nested feature descriptions recursively
             const MyHeterogeneousVector<FeatureBase> features =
                 this->readFeatures(is);
 
