@@ -1,7 +1,7 @@
-#include "src/computation/computation_joint/ComputationJoint.h"
-
 #include <stdexcept>
 #include <utility>
+
+#include "src/computation/computation_joint/ComputationJoint.h"
 
 
 ComputationJoint::ComputationJoint(const ClassificationBase& classification) {
