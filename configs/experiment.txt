@@ -1,0 +1,42 @@
+8
+0 data/train/questions.txt 0
+0 data/train/domain.txt 0
+0 data/train/type.txt 0
+0 data/train/dynamism.txt 0
+0 data/test/questions.txt 0
+0 data/test/domain.txt 0
+0 data/test/type.txt 0
+0 data/test/dynamism.txt 0
+2
+0 1 2
+2 2 0 2 2 1
+8
+0 3 4 4 4
+0 3 1 1 1 1 1 1
+0 3 2 1.0 40 32 0.0001 47 2 1.0 40 32 0.0001 47 2 1.0 40 32 0.0001 47
+0 3 3 1 64 0.1 20 32 0.0001 47 3 1 64 0.1 20 32 0.0001 47 3 1 64 0.1 20 32 0.0001 47
+1 1 1
+1 2 1.0 40 32 0.0001 47
+2 3 0 2 1 1 1 1 1 1 1
+2 3 0 2 1 2 1.0 40 32 0.0001 47 2 1.0 40 32 0.0001 47 2 1.0 40 32 0.0001 47
+2
+1
+0
+3
+0 data/predictions_domain.txt 0 0
+0 data/predictions_type.txt 0 0
+0 data/predictions_dynamism.txt 0 0
+13
+0 0 0
+0 1 1
+0 2 1
+0 3 1
+0 4 2
+0 5 3
+0 6 3
+0 7 3
+3
+2
+1 0 15 0
+1 1 15 1
+1 2 15 2
