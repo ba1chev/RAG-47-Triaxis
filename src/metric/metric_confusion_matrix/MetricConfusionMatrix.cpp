@@ -50,10 +50,18 @@ size_t MetricConfusionMatrix::getCountOfExamples() const {
 }
 
 size_t MetricConfusionMatrix::getTruePositives(const size_t label) const {
+    if (label >= this->countOfClasses) {
+        return 0;
+    }
+
     return this->counts[label][label];
 }
 
 size_t MetricConfusionMatrix::getFalsePositives(const size_t label) const {
+    if (label >= this->countOfClasses) {
+        return 0;
+    }
+
     size_t falsePositives = 0;
     for (size_t i = 0; i < this->countOfClasses; i++) {
         if (i != label) {
@@ -65,6 +73,10 @@ size_t MetricConfusionMatrix::getFalsePositives(const size_t label) const {
 }
 
 size_t MetricConfusionMatrix::getFalseNegatives(const size_t label) const {
+    if (label >= this->countOfClasses) {
+        return 0;
+    }
+
     size_t falseNegatives = 0;
     for (size_t j = 0; j < this->countOfClasses; j++) {
         if (j != label) {
