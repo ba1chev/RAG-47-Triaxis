@@ -22,6 +22,7 @@ void MyString::copyFrom(const MyString& other) {
         return;
     }
 
+    // copying the characters and setting the terminator explicitly
     char* newData = new char[other.capacity];
     std::strncpy(newData, other.data, other.size);
     newData[other.size] = '\0';
@@ -37,6 +38,7 @@ void MyString::resize(const size_t newCapacity) {
             "New capacity must be greater than the current one");
     }
 
+    // copying first so a failed allocation leaves the old data intact
     char* newData = new char[newCapacity];
     if (this->data != nullptr) {
         std::strncpy(newData, this->data, this->size);
@@ -65,6 +67,7 @@ MyString::MyString(const char* data) {
         return;
     }
 
+    // allocating one extra character for the terminator
     const size_t length = std::strlen(data);
     this->data = new char[length + 1];
     std::strncpy(this->data, data, length);
@@ -83,6 +86,7 @@ MyString::MyString(MyString&& other) noexcept {
 
 MyString& MyString::operator = (const MyString& other) {
     if (this != &other) {
+        // copying first so a failed allocation leaves the current string intact
         MyString copy(other);
         this->free();
         this->moveTo(std::move(copy));
@@ -106,12 +110,14 @@ MyString& MyString::operator += (const MyString& other) {
         return *this;
     }
 
+    // growing to double the capacity or to the required size including the terminator
     const size_t required = this->size + appendSize + 1;
     if (required > this->capacity) {
         const size_t doubled = this->capacity * 2;
         this->resize(doubled > required ? doubled : required);
     }
 
+    // appending the characters and terminating the result
     std::strncpy(this->data + this->size, other.data, appendSize);
     this->size += appendSize;
     this->data[this->size] = '\0';
@@ -147,6 +153,7 @@ size_t MyString::getSize() const {
 }
 
 size_t MyString::getHash() const {
+    // hashing with 64-bit FNV-1a using its offset basis and prime
     uint64_t hash = 14695981039346656037ULL;
     for (size_t i = 0; i < this->size; i++) {
         hash ^= (unsigned char)this->data[i];
@@ -157,11 +164,13 @@ size_t MyString::getHash() const {
 }
 
 std::istream& operator >> (std::istream& is, MyString& str) {
+    // skipping leading whitespace and stopping on a bad stream
     std::istream::sentry sentry(is);
     if (!sentry) {
         return is;
     }
 
+    // reading characters until whitespace or end of input and doubling the buffer when it is full
     MyString result;
     int ch = is.peek();
     while (ch != std::char_traits<char>::eof()
@@ -173,6 +182,7 @@ std::istream& operator >> (std::istream& is, MyString& str) {
         ch = is.peek();
     }
 
+    // marking the end of input and failing when no characters were read
     if (ch == std::char_traits<char>::eof()) {
         is.setstate(std::ios::eofbit);
     }
@@ -181,6 +191,7 @@ std::istream& operator >> (std::istream& is, MyString& str) {
         return is;
     }
 
+    // terminating the result and replacing the string only on success
     result.data[result.size] = '\0';
     str = std::move(result);
     return is;
@@ -197,6 +208,7 @@ MyString operator + (const MyString& left, const MyString& right) {
 }
 
 bool operator == (const MyString& left, const MyString& right) {
+    // comparing through getData so a string without a buffer compares as empty
     return std::strcmp(left.getData(), right.getData()) == 0;
 }
 
