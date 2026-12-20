@@ -48,6 +48,7 @@ public:
 
 template <class T>
 void MyHeterogeneousVector<T>::free() {
+    // deleting every owned element before the array of pointers
     for (size_t i = 0; i < this->size; i++) {
         delete this->data[i];
     }
@@ -67,6 +68,7 @@ void MyHeterogeneousVector<T>::copyFrom(const MyHeterogeneousVector& other) {
         return;
     }
 
+    // cloning every element so the copy owns its own objects
     T** newData = new T*[other.capacity]{};
     size_t copied = 0;
     try {
@@ -74,6 +76,7 @@ void MyHeterogeneousVector<T>::copyFrom(const MyHeterogeneousVector& other) {
             newData[copied] = other.data[copied]->clone();
         }
     } catch (...) {
+        // deleting the clones made so far when a clone throws
         for (size_t i = 0; i < copied; i++) {
             delete newData[i];
         }
@@ -93,6 +96,7 @@ void MyHeterogeneousVector<T>::resize(const size_t newCapacity) {
             "New capacity must be greater than the current one");
     }
 
+    // moving only the pointers so the elements themselves are not copied
     T** newData = new T*[newCapacity]{};
     for (size_t i = 0; i < this->size; i++) {
         newData[i] = this->data[i];
@@ -117,6 +121,7 @@ void MyHeterogeneousVector<T>::moveTo(MyHeterogeneousVector&& other) noexcept {
 
 template <class T>
 void MyHeterogeneousVector<T>::ensureCapacityForOneMore() {
+    // doubling the capacity and starting with 8
     if (this->size == this->capacity) {
         this->resize(this->capacity == 0 ? 8 : this->capacity * 2);
     }
@@ -148,6 +153,7 @@ MyHeterogeneousVector<T>::MyHeterogeneousVector(MyHeterogeneousVector&& other) n
 template <class T>
 MyHeterogeneousVector<T>& MyHeterogeneousVector<T>::operator = (const MyHeterogeneousVector& other) {
     if (this != &other) {
+        // copying first so a failed clone leaves the current vector intact
         MyHeterogeneousVector copy(other);
         this->free();
         this->moveTo(std::move(copy));
@@ -173,6 +179,7 @@ MyHeterogeneousVector<T>::~MyHeterogeneousVector() {
 
 template <class T>
 void MyHeterogeneousVector<T>::pushBack(const T& element) {
+    // cloning the element so the vector owns its copy
     this->pushBack(element.clone());
 }
 
@@ -182,6 +189,7 @@ void MyHeterogeneousVector<T>::pushBack(T* element) {
         throw std::invalid_argument("Cannot push a null element");
     }
 
+    // deleting the element on failure because the vector already took ownership of it
     try {
         this->ensureCapacityForOneMore();
     } catch (...) {
@@ -254,6 +262,7 @@ size_t MyHeterogeneousVector<T>::getCapacity() const {
 
 template <class V>
 std::ostream& operator << (std::ostream& os, const MyHeterogeneousVector<V>& vector) {
+    // writing the count followed by the space separated elements
     os << vector.size;
     for (size_t i = 0; i < vector.size; i++) {
         os << ' ' << *vector.data[i];
