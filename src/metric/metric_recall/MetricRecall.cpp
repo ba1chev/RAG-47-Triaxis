@@ -11,6 +11,7 @@ double MetricRecall::evaluate(
     const size_t falseNegatives =
         confusionMatrix.getFalseNegatives(this->label);
 
+    // returning zero when the label never occurs
     if (truePositives + falseNegatives == 0) {
         return 0;
     }
