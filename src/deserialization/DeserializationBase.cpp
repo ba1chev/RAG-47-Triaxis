@@ -9,8 +9,19 @@ bool DeserializationBase::isEnd(std::istream& is) const {
     return ch == std::char_traits<char>::eof() || ch == '\n';
 }
 
+bool DeserializationBase::isEndOfFile(std::istream& is) const {
+    return is.peek() == std::char_traits<char>::eof();
+}
+
 void DeserializationBase::skipSpaces(std::istream& is) const {
     while (is.peek() == ' ' || is.peek() == '\t' || is.peek() == '\r') {
+        is.get();
+    }
+}
+
+void DeserializationBase::skipSpacesAndNewLines(std::istream& is) const {
+    while (is.peek() != std::char_traits<char>::eof()
+           && std::isspace(is.peek())) {
         is.get();
     }
 }
