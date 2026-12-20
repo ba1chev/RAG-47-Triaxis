@@ -1,4 +1,5 @@
 #include "src/metric/metric_f1_macro/MetricF1Macro.h"
+#include "src/metric/metric_f1/MetricF1.h"
 
 
 double MetricF1Macro::evaluate(
@@ -11,15 +12,7 @@ double MetricF1Macro::evaluate(
             continue;
         }
 
-        const double truePositives =
-            (double)confusionMatrix.getTruePositives(c);
-        const double falsePositives =
-            (double)confusionMatrix.getFalsePositives(c);
-        const double falseNegatives =
-            (double)confusionMatrix.getFalseNegatives(c);
-
-        sum += 2 * truePositives
-            / (2 * truePositives + falsePositives + falseNegatives);
+        sum += MetricF1(c).evaluate(confusionMatrix);
         countOfPresentClasses += 1;
     }
 
