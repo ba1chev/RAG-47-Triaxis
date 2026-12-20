@@ -11,6 +11,7 @@ double MetricPrecision::evaluate(
     const size_t falsePositives =
         confusionMatrix.getFalsePositives(this->label);
 
+    // returning zero when the label is never predicted
     if (truePositives + falsePositives == 0) {
         return 0;
     }
