@@ -7,6 +7,7 @@ SerializationConsoleCSV::SerializationConsoleCSV(const MyVector<uint8_t>& data):
 }
 
 void SerializationConsoleCSV::serialize() const {
+    // writing every byte as a number rather than a character, separated by commas
     for (size_t i = 0; i < this->data.getSize(); i++) {
         if (i > 0) {
             std::cout << ",";
