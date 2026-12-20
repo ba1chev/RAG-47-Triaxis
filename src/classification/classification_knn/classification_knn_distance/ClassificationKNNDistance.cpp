@@ -1,7 +1,7 @@
-#include "src/classification/classification_knn/classification_knn_distance/ClassificationKNNDistance.h"
-
 #include <cmath>
 #include <stdexcept>
+
+#include "src/classification/classification_knn/classification_knn_distance/ClassificationKNNDistance.h"
 
 
 double euclideanDistance(const MyVector<double>& left,
