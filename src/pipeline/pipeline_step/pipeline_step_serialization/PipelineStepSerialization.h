@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+
 #include "src/pipeline/pipeline_step/PipelineStepBase.h"
 
 
