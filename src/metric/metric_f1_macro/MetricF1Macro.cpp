@@ -7,6 +7,7 @@ double MetricF1Macro::evaluate(
     double sum = 0;
     size_t countOfPresentClasses = 0;
 
+    // skipping classes that never occur so they do not drag the average down
     for (size_t c = 0; c < confusionMatrix.getCountOfClasses(); c++) {
         if (!confusionMatrix.isClassPresent(c)) {
             continue;
@@ -16,6 +17,7 @@ double MetricF1Macro::evaluate(
         countOfPresentClasses += 1;
     }
 
+    // dividing safely since non-empty labels guarantee a present class
     return sum / (double)countOfPresentClasses;
 }
 
