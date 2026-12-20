@@ -1,6 +1,6 @@
 #pragma once
 
-#include "src/serealization/serialization_console/serialization_console_factory/SerializationConsoleFactoryBase.h"
+#include "src/serialization/serialization_console/serialization_console_factory/SerializationConsoleFactoryBase.h"
 
 
 class SerializationConsoleFactory: public SerializationConsoleFactoryBase {
