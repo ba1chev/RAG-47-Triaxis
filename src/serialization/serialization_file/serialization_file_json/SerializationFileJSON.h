@@ -3,12 +3,12 @@
 #include <cstdint>
 #include "src/utils/my_string/MyString.h"
 #include "src/utils/my_vector/MyVector.hpp"
-#include "src/serealization/serialization_file/SerializationFileBase.h"
+#include "src/serialization/serialization_file/SerializationFileBase.h"
 
 
 class SerializationFileJSON: public SerializationFileBase {
 public:
-    SerializationFileJSON(const MyString& fileName, 
+    SerializationFileJSON(const MyString& fileName,
         const MyVector<uint8_t>& data);
 
     void serialize() const override;
