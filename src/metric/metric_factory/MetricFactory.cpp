@@ -9,6 +9,7 @@
 
 
 size_t MetricFactory::readLabel(std::istream& is) const {
+    // reading as signed so negative labels are rejected instead of wrapping
     long long label = 0;
     is >> label;
     if (!is || label < 0) {
@@ -27,6 +28,7 @@ MetricBase* MetricFactory::create(MetricType type, std::istream& is) const {
             return new MetricF1Macro();
         }
         case MetricType::MetricPrecision: {
+            // reading the class the per-class metric is computed for
             const size_t label = this->readLabel(is);
             return new MetricPrecision(label);
         }
