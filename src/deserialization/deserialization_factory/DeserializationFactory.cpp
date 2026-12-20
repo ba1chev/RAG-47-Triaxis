@@ -1,8 +1,8 @@
+#include <stdexcept>
+
 #include "src/deserialization/deserialization_factory/DeserializationFactory.h"
 #include "src/deserialization/deserialization_file/deserialization_file_factory/DeserializationFileFactory.h"
 #include "src/deserialization/deserialization_console/deserialization_console_factory/DeserializationConsoleFactory.h"
-
-#include <stdexcept>
 
 
 DeserializationBase* DeserializationFactory::create(DeserializationType type,
