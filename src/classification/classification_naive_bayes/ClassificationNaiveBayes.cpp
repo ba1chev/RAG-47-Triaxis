@@ -35,7 +35,7 @@ MyMatrix<double> ClassificationNaiveBayes::countWords(
     for (size_t i = 0; i < inputs.getCountOfRows(); i++) {
         const size_t label = labels[i];
         for (size_t j = 0; j < inputs.getCountOfCols(); j++) {
-            wordCounts[label][j] += inputs[i][j];
+            wordCounts(label, j) += inputs(i, j);
         }
     }
 
@@ -69,7 +69,7 @@ MyMatrix<double> ClassificationNaiveBayes::computeLikelihoods(
         const double denominator =
             countOfAllWords + this->alpha * (double)countOfWords;
         for (size_t j = 0; j < countOfWords; j++) {
-            likelihoods[c][j] = (wordCounts[c][j] + this->alpha) / denominator;
+            likelihoods(c, j) = (wordCounts(c, j) + this->alpha) / denominator;
         }
     }
 
