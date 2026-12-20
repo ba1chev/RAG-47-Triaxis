@@ -23,11 +23,13 @@ private:
         const size_t countOfAllMessages) const;
     MyMatrix<double> computeLikelihoods(const MyMatrix<double>& wordCounts) const;
 
-public:
-    ClassificationNaiveBayes(const double alpha);
-
+protected:
     void fit(const MyMatrix<double>& inputs,
         const MyVector<size_t>& labels) override;
+
+public:
+    explicit ClassificationNaiveBayes(const double alpha);
+
     size_t predict(const MyVector<double>& input) const override;
     ClassificationType getType() const override;
     ClassificationBase* clone() const override;
