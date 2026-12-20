@@ -1,7 +1,7 @@
 #pragma once
 
 #include <cstdint>
-#include "src/serealization/serialization_factory/SerializationFactoryBase.h"
+#include "src/serialization/serialization_factory/SerializationFactoryBase.h"
 
 
 class SerializationFactory: public SerializationFactoryBase {
