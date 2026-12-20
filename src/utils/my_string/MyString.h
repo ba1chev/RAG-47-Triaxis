@@ -30,6 +30,7 @@ public:
 
     const char* getData() const;
     size_t getSize() const;
+    size_t getHash() const;
 
     friend std::istream& operator >> (std::istream& is, MyString& str);
     friend std::ostream& operator << (std::ostream& os, const MyString& str);
