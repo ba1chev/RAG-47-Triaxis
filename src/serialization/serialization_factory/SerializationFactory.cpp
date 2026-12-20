@@ -1,6 +1,6 @@
-#include "src/serealization/serialization_factory/SerializationFactory.h"
-#include "src/serealization/serialization_file/serialization_file_factory/SerializationFileFactory.h"
-#include "src/serealization/serialization_console/serialization_console_factory/SerializationConsoleFactory.h"
+#include "src/serialization/serialization_factory/SerializationFactory.h"
+#include "src/serialization/serialization_file/serialization_file_factory/SerializationFileFactory.h"
+#include "src/serialization/serialization_console/serialization_console_factory/SerializationConsoleFactory.h"
 
 #include <cstdint>
 #include <stdexcept>
