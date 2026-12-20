@@ -15,11 +15,13 @@ private:
     MyMatrix<double> inputs;
     MyVector<size_t> labels;
 
+protected:
+    void fit(const MyMatrix<double>& inputs,
+        const MyVector<size_t>& labels) override;
+
 public:
     ClassificationKNN(const size_t k, ClassificationKNNDistance distance);
 
-    void fit(const MyMatrix<double>& inputs,
-        const MyVector<size_t>& labels) override;
     size_t predict(const MyVector<double>& input) const override;
     ClassificationType getType() const override;
     ClassificationBase* clone() const override;
