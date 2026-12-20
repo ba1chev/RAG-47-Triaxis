@@ -1,6 +1,6 @@
 #pragma once
 
-#include "src/serealization/serialization_file/serialization_file_factory/SerializationFileFactoryBase.h"
+#include "src/serialization/serialization_file/serialization_file_factory/SerializationFileFactoryBase.h"
 
 
 class SerializationFileFactory: public SerializationFileFactoryBase {
