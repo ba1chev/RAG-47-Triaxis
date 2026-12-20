@@ -66,6 +66,7 @@ void MyVector<T>::copyFrom(const MyVector& other) {
         return;
     }
 
+    // copying into a new buffer and freeing it if an element copy throws
     T* newData = new T[other.capacity];
     try {
         for (size_t i = 0; i < other.size; i++) {
@@ -88,6 +89,7 @@ void MyVector<T>::resize(const size_t newCapacity) {
             "New capacity must be greater than the current one");
     }
 
+    // moving the elements into the bigger buffer and freeing it if a move throws
     T* newData = new T[newCapacity]{};
     try {
         for (size_t i = 0; i < this->size; i++) {
@@ -116,6 +118,7 @@ void MyVector<T>::moveTo(MyVector&& other) noexcept {
 
 template <class T>
 void MyVector<T>::ensureCapacityForOneMore() {
+    // doubling the capacity and starting with 8
     if (this->size == this->capacity) {
         this->resize(this->capacity == 0 ? 8 : this->capacity * 2);
     }
@@ -130,6 +133,7 @@ MyVector<T>::MyVector(const size_t capacity) {
         return;
     }
 
+    // reserving the capacity without adding elements
     this->data = new T[capacity];
     this->capacity = capacity;
 }
@@ -147,6 +151,7 @@ MyVector<T>::MyVector(MyVector&& other) noexcept {
 template <class T>
 MyVector<T>& MyVector<T>::operator = (const MyVector& other) {
     if (this != &other) {
+        // copying first so a failed copy leaves the current vector intact
         MyVector copy(other);
         this->free();
         this->moveTo(std::move(copy));
@@ -172,6 +177,7 @@ MyVector<T>::~MyVector() {
 
 template <class T>
 void MyVector<T>::pushBack(const T& element) {
+    // copying the element before growing in case it lives inside this vector
     T copy(element);
     this->ensureCapacityForOneMore();
     this->data[this->size] = std::move(copy);
@@ -180,6 +186,7 @@ void MyVector<T>::pushBack(const T& element) {
 
 template <class T>
 void MyVector<T>::pushBack(T&& element) {
+    // moving the element out before growing in case it lives inside this vector
     T moved(std::move(element));
     this->ensureCapacityForOneMore();
     this->data[this->size] = std::move(moved);
@@ -193,11 +200,13 @@ void MyVector<T>::popBack() {
     }
 
     this->size -= 1;
+    // resetting the removed slot so it releases its resources
     this->data[this->size] = T();
 }
 
 template <class T>
 void MyVector<T>::clear() {
+    // resetting every slot but keeping the capacity
     for (size_t i = 0; i < this->size; i++) {
         this->data[i] = T();
     }
@@ -244,6 +253,7 @@ size_t MyVector<T>::getCapacity() const {
 
 template <class V>
 std::istream& operator >> (std::istream& is, MyVector<V>& vector) {
+    // reading the count of elements followed by the elements
     size_t count = 0;
     if (!(is >> count)) {
         return is;
@@ -258,12 +268,14 @@ std::istream& operator >> (std::istream& is, MyVector<V>& vector) {
         result.pushBack(std::move(element));
     }
 
+    // replacing the vector only when every element was read
     vector = std::move(result);
     return is;
 }
 
 template <class V>
 std::ostream& operator << (std::ostream& os, const MyVector<V>& vector) {
+    // writing the count followed by the space separated elements
     os << vector.size;
     for (size_t i = 0; i < vector.size; i++) {
         os << ' ' << vector.data[i];
