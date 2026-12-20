@@ -4,23 +4,18 @@
 #include <utility>
 
 
-double ClassificationKNN::distance(const MyVector<double>& left,
-    const MyVector<double>& right) const {
-    double sum = 0;
-    for (size_t i = 0; i < left.getSize(); i++) {
-        const double difference = left[i] - right[i];
-        sum += difference * difference;
-    }
-
-    return sum;
-}
-
-ClassificationKNN::ClassificationKNN(const size_t k) {
+ClassificationKNN::ClassificationKNN(const size_t k,
+    ClassificationKNNDistance distance) {
     if (k == 0) {
         throw std::invalid_argument("K must be greater than zero");
     }
 
+    if (distance == nullptr) {
+        throw std::invalid_argument("Distance must not be null");
+    }
+
     this->k = k;
+    this->distance = distance;
 }
 
 void ClassificationKNN::fit(const MyMatrix<double>& inputs,
