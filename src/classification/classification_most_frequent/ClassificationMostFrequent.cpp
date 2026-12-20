@@ -12,10 +12,12 @@ void ClassificationMostFrequent::fit(const MyMatrix<double>& inputs,
         countOfLabels.pushBack(0);
     }
 
+    // counting how many times each label appears
     for (size_t i = 0; i < labels.getSize(); i++) {
         countOfLabels[labels[i]] += 1;
     }
 
+    // picking the most frequent label, the lowest one on ties
     size_t mostFrequentLabel = 0;
     for (size_t c = 1; c < countOfClasses; c++) {
         if (countOfLabels[c] > countOfLabels[mostFrequentLabel]) {
