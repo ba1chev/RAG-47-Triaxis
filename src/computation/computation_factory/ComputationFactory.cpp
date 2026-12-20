@@ -1,10 +1,10 @@
+#include <stdexcept>
+
 #include "src/computation/computation_factory/ComputationFactory.h"
 #include "src/computation/computation_independent/ComputationIndependent.h"
 #include "src/computation/computation_joint/ComputationJoint.h"
 #include "src/computation/computation_chain/ComputationChain.h"
 #include "src/classification/classification_factory/ClassificationFactory.h"
-
-#include <stdexcept>
 
 
 size_t ComputationFactory::readSize(std::istream& is) const {
