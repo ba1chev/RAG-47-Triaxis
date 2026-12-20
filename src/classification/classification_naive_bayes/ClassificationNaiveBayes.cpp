@@ -32,6 +32,7 @@ MyMatrix<double> ClassificationNaiveBayes::countWords(
     const MyMatrix<double>& inputs, const MyVector<size_t>& labels,
     const size_t countOfClasses) const {
     MyMatrix<double> wordCounts(countOfClasses, inputs.getCountOfCols());
+    // summing the word counts of all messages in each class
     for (size_t i = 0; i < inputs.getCountOfRows(); i++) {
         const size_t label = labels[i];
         for (size_t j = 0; j < inputs.getCountOfCols(); j++) {
@@ -46,6 +47,7 @@ MyVector<double> ClassificationNaiveBayes::computePriors(
     const MyVector<size_t>& countOfMessages,
     const size_t countOfAllMessages) const {
     MyVector<double> priors(countOfMessages.getSize());
+    // estimating each prior as the share of messages in that class
     for (size_t c = 0; c < countOfMessages.getSize(); c++) {
         priors.pushBack(
             (double)countOfMessages[c] / (double)countOfAllMessages);
@@ -66,6 +68,7 @@ MyMatrix<double> ClassificationNaiveBayes::computeLikelihoods(
             countOfAllWords += wordCounts[c][j];
         }
 
+        // smoothing with alpha so unseen words keep a non-zero likelihood
         const double denominator =
             countOfAllWords + this->alpha * (double)countOfWords;
         for (size_t j = 0; j < countOfWords; j++) {
@@ -125,10 +128,12 @@ size_t ClassificationNaiveBayes::predict(const MyVector<double>& input) const {
     double bestScore = 0;
 
     for (size_t c = 0; c < this->countOfClasses; c++) {
+        // skipping classes without training messages since log(0) is undefined
         if (this->priors[c] == 0) {
             continue;
         }
 
+        // summing logs instead of multiplying so the score does not underflow
         double score = std::log(this->priors[c]);
         for (size_t j = 0; j < this->countOfWords; j++) {
             score += input[j] * std::log(this->likelihoods[c][j]);
