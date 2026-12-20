@@ -15,17 +15,17 @@ MyVector<uint8_t> DeserializationFileCSV::deserialize() const {
 
     MyVector<uint8_t> data;
 
-    this->skipSpaces(file);
-    if (!this->isEnd(file)) {
+    this->skipSpacesAndNewLines(file);
+    if (!this->isEndOfFile(file)) {
         data.pushBack(this->readByte(file));
-        this->skipSpaces(file);
-        while (!this->isEnd(file)) {
+        this->skipSpacesAndNewLines(file);
+        while (!this->isEndOfFile(file)) {
             if (file.get() != ',') {
                 throw std::runtime_error("Invalid CSV format");
             }
-            this->skipSpaces(file);
+            this->skipSpacesAndNewLines(file);
             data.pushBack(this->readByte(file));
-            this->skipSpaces(file);
+            this->skipSpacesAndNewLines(file);
         }
     }
 
