@@ -24,11 +24,13 @@ void ComputationChain::validateOrder(const MyVector<size_t>& order,
             "Chain order must contain every axis exactly once");
     }
 
+    // marking every axis as unused
     MyVector<bool> isUsed(countOfAxes);
     for (size_t k = 0; k < countOfAxes; k++) {
         isUsed.pushBack(false);
     }
 
+    // rejecting axes out of range and axes that appear twice
     for (size_t k = 0; k < order.getSize(); k++) {
         if (order[k] >= countOfAxes || isUsed[order[k]]) {
             throw std::invalid_argument(
@@ -42,6 +44,7 @@ MyVector<double> ComputationChain::extend(const MyVector<double>& input,
     const MyVector<size_t>& profile, const size_t step,
     const MyVector<size_t>& countsOfClasses) const {
     MyVector<double> extended(input);
+    // appending a one-hot block for every previous axis in chain order
     for (size_t j = 0; j < step; j++) {
         const size_t axis = this->order[j];
         for (size_t c = 0; c < countsOfClasses[axis]; c++) {
@@ -59,6 +62,7 @@ MyMatrix<double> ComputationChain::extendAll(const MyMatrix<double>& inputs,
     for (size_t i = 0; i < inputs.getCountOfRows(); i++) {
         const MyVector<double> row =
             this->extend(inputs[i], labels[i], step, countsOfClasses);
+        // sizing the matrix by the first row since the width depends on step
         if (i == 0) {
             extended = MyMatrix<double>(inputs.getCountOfRows(), row.getSize());
         }
@@ -78,12 +82,15 @@ void ComputationChain::fit(const MyMatrix<double>& inputs,
             "Count of classifications must match count of label axes");
     }
 
+    // counting the classes of every axis for the one-hot blocks
     MyVector<size_t> newCountsOfClasses(labels.getCountOfCols());
     for (size_t k = 0; k < labels.getCountOfCols(); k++) {
         newCountsOfClasses.pushBack(this->countClasses(labels, k));
     }
 
+    // training a copy so a failure keeps the old models
     MyHeterogeneousVector<ClassificationBase> trained(this->classifications);
+    // using the true labels of the previous axes while training
     for (size_t step = 0; step < trained.getSize(); step++) {
         trained[step].train(
             this->extendAll(inputs, labels, step, newCountsOfClasses),
@@ -100,12 +107,14 @@ MyVector<size_t> ComputationChain::predict(
         throw std::runtime_error("Model is not trained");
     }
 
+    // filling the profile in chain order
     const size_t countOfAxes = this->classifications.getSize();
     MyVector<size_t> profile(countOfAxes);
     for (size_t k = 0; k < countOfAxes; k++) {
         profile.pushBack(0);
     }
 
+    // using the predicted labels of the previous axes while predicting
     for (size_t step = 0; step < countOfAxes; step++) {
         profile[this->order[step]] = this->classifications[step].predict(
             this->extend(input, profile, step, this->countsOfClasses));
