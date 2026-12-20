@@ -10,10 +10,10 @@ class ClassificationBase {
 protected:
     void validate(const MyMatrix<double>& inputs,
         const MyVector<size_t>& labels) const;
-
-public:
     virtual void fit(const MyMatrix<double>& inputs,
         const MyVector<size_t>& labels) = 0;
+
+public:
     void train(const MyMatrix<double>& inputs,
         const MyVector<size_t>& labels);
     virtual size_t predict(const MyVector<double>& input) const = 0;
