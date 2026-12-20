@@ -15,31 +15,31 @@ MyVector<uint8_t> DeserializationFileJSON::deserialize() const {
 
     MyVector<uint8_t> data;
 
-    this->skipSpaces(file);
+    this->skipSpacesAndNewLines(file);
     if (file.get() != '[') {
         throw std::runtime_error("Invalid JSON format");
     }
 
-    this->skipSpaces(file);
+    this->skipSpacesAndNewLines(file);
     if (file.peek() == ']') {
         file.get();
     }
     else {
         data.pushBack(this->readByte(file));
-        this->skipSpaces(file);
+        this->skipSpacesAndNewLines(file);
         while (file.peek() == ',') {
             file.get();
-            this->skipSpaces(file);
+            this->skipSpacesAndNewLines(file);
             data.pushBack(this->readByte(file));
-            this->skipSpaces(file);
+            this->skipSpacesAndNewLines(file);
         }
         if (file.get() != ']') {
             throw std::runtime_error("Invalid JSON format");
         }
     }
 
-    this->skipSpaces(file);
-    if (!this->isEnd(file)) {
+    this->skipSpacesAndNewLines(file);
+    if (!this->isEndOfFile(file)) {
         throw std::runtime_error("Invalid JSON format");
     }
 
