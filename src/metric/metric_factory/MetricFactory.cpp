@@ -1,11 +1,11 @@
+#include <stdexcept>
+
 #include "src/metric/metric_accuracy/MetricAccuracy.h"
 #include "src/metric/metric_f1_macro/MetricF1Macro.h"
 #include "src/metric/metric_precision/MetricPrecision.h"
 #include "src/metric/metric_recall/MetricRecall.h"
 #include "src/metric/metric_f1/MetricF1.h"
 #include "src/metric/metric_factory/MetricFactory.h"
-
-#include <stdexcept>
 
 
 size_t MetricFactory::readLabel(std::istream& is) const {
