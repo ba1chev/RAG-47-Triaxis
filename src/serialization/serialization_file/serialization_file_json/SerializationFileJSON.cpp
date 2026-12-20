@@ -1,10 +1,10 @@
-#include "src/serealization/serialization_file/serialization_file_json/SerializationFileJSON.h"
+#include "src/serialization/serialization_file/serialization_file_json/SerializationFileJSON.h"
 
 #include <fstream>
 #include <stdexcept>
 
 
-SerializationFileJSON::SerializationFileJSON(const MyString& fileName, 
+SerializationFileJSON::SerializationFileJSON(const MyString& fileName,
     const MyVector<uint8_t>& data): SerializationFileBase(fileName, data) {
 }
 
