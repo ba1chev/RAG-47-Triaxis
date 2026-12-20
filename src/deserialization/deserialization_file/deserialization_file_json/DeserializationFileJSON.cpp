@@ -1,7 +1,7 @@
-#include "src/deserialization/deserialization_file/deserialization_file_json/DeserializationFileJSON.h"
-
 #include <fstream>
 #include <stdexcept>
+
+#include "src/deserialization/deserialization_file/deserialization_file_json/DeserializationFileJSON.h"
 
 
 DeserializationFileJSON::DeserializationFileJSON(const MyString& fileName): DeserializationFileBase(fileName) {
