@@ -1,9 +1,9 @@
+#include <stdexcept>
+
 #include "src/feature/feature_factory/FeatureFactory.h"
 #include "src/feature/feature_tf_idf/FeatureTfIdf.h"
 #include "src/feature/feature_structural/FeatureStructural.h"
 #include "src/feature/feature_combined/FeatureCombined.h"
-
-#include <stdexcept>
 
 
 size_t FeatureFactory::readSize(std::istream& is) const {
