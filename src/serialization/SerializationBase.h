@@ -1,6 +1,6 @@
 #pragma once
 
-#include "src/serealization/SerializationType.h"
+#include "src/serialization/SerializationType.h"
 
 
 class SerializationBase {
