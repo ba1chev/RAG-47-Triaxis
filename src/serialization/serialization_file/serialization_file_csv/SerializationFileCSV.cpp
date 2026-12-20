@@ -1,7 +1,7 @@
-#include "src/serialization/serialization_file/serialization_file_csv/SerializationFileCSV.h"
-
 #include <fstream>
 #include <stdexcept>
+
+#include "src/serialization/serialization_file/serialization_file_csv/SerializationFileCSV.h"
 
 
 SerializationFileCSV::SerializationFileCSV(const MyString& fileName,
