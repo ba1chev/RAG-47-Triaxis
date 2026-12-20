@@ -114,7 +114,7 @@ void ClassificationSoftmaxRegression::fit(const MyMatrix<double>& inputs,
             for (size_t c = 0; c < countOfClasses; c++) {
                 biasGradients[c] = 0;
                 for (size_t j = 0; j < countOfFeatures; j++) {
-                    weightGradients[c][j] = 0;
+                    weightGradients(c, j) = 0;
                 }
             }
 
@@ -128,9 +128,8 @@ void ClassificationSoftmaxRegression::fit(const MyMatrix<double>& inputs,
                     const double error =
                         probabilities[c] - (c == label ? 1.0 : 0.0);
                     biasGradients[c] += error;
-                    MyVector<double>& classGradients = weightGradients[c];
                     for (size_t j = 0; j < countOfFeatures; j++) {
-                        classGradients[j] += error * input[j];
+                        weightGradients(c, j) += error * input[j];
                     }
                 }
             }
@@ -140,13 +139,11 @@ void ClassificationSoftmaxRegression::fit(const MyMatrix<double>& inputs,
                 this->biases[c] -=
                     this->learningRate * biasGradients[c] / countOfBatchRows;
 
-                MyVector<double>& classWeights = this->weights[c];
-                const MyVector<double>& classGradients = weightGradients[c];
                 for (size_t j = 0; j < countOfFeatures; j++) {
                     const double gradient =
-                        classGradients[j] / countOfBatchRows
-                        + this->regularization * classWeights[j];
-                    classWeights[j] -= this->learningRate * gradient;
+                        weightGradients(c, j) / countOfBatchRows
+                        + this->regularization * this->weights(c, j);
+                    this->weights(c, j) -= this->learningRate * gradient;
                 }
             }
         }
