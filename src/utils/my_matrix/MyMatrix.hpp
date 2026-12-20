@@ -48,6 +48,7 @@ MyMatrix<T>::MyMatrix(const size_t countOfRows, const size_t countOfCols) {
         return;
     }
 
+    // building every row filled with default values
     MyVector<MyVector<T>> newData(countOfRows);
     for (size_t i = 0; i < countOfRows; i++) {
         MyVector<T> row(countOfCols);
@@ -57,6 +58,7 @@ MyMatrix<T>::MyMatrix(const size_t countOfRows, const size_t countOfCols) {
         newData.pushBack(std::move(row));
     }
 
+    // committing the rows and dimensions only after all of them were built
     this->data = std::move(newData);
     this->countOfRows = countOfRows;
     this->countOfCols = countOfCols;
@@ -104,6 +106,7 @@ MyMatrix<T> MyMatrix<T>::operator * (const MyMatrix& other) const {
     }
 
     MyMatrix result(this->countOfRows, other.countOfCols);
+    // computing every cell as the dot product of a row and a column
     for (size_t i = 0; i < this->countOfRows; i++) {
         for (size_t j = 0; j < other.countOfCols; j++) {
             T sum = T();
@@ -182,6 +185,7 @@ MyMatrix<T> MyMatrix<T>::transpose() const {
 
 template <class V>
 std::istream& operator >> (std::istream& is, MyMatrix<V>& matrix) {
+    // reading the dimensions followed by the cells row by row
     size_t countOfRows = 0;
     size_t countOfCols = 0;
     if (!(is >> countOfRows >> countOfCols)) {
@@ -197,12 +201,14 @@ std::istream& operator >> (std::istream& is, MyMatrix<V>& matrix) {
         }
     }
 
+    // replacing the matrix only when every cell was read
     matrix = std::move(result);
     return is;
 }
 
 template <class V>
 std::ostream& operator << (std::ostream& os, const MyMatrix<V>& matrix) {
+    // writing the dimensions and then every row on its own line
     os << matrix.countOfRows << ' ' << matrix.countOfCols;
     for (size_t i = 0; i < matrix.countOfRows; i++) {
         os << std::endl;
