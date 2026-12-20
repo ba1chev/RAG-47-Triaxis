@@ -40,9 +40,10 @@ PipelineStepBase* PipelineStepFactory::create(PipelineStepType type,
         case PipelineStepType::PipelineStepSerialization: {
             const size_t serializationIndex = this->readSize(is);
             const size_t modelIndex = this->readSize(is);
+            const size_t axis = this->readSize(is);
 
             return new PipelineStepSerialization(serializationIndex,
-                modelIndex);
+                modelIndex, axis);
         }
         case PipelineStepType::PipelineStepTesting: {
             return new PipelineStepTesting();
