@@ -28,7 +28,7 @@ void ClassificationMLP::initialize(std::mt19937& generator) {
             for (size_t j = 0; j < countOfInputs; j++) {
                 const double uniform =
                     (double)generator() / (double)std::mt19937::max();
-                layerWeights[i][j] = (2 * uniform - 1) * limit;
+                layerWeights(i, j) = (2 * uniform - 1) * limit;
             }
             layerBiases.pushBack(0);
         }
@@ -86,15 +86,15 @@ void ClassificationMLP::backward(
     for (size_t l = countOfLayers; l > 0; l--) {
         const size_t layer = l - 1;
         const MyMatrix<double>& layerWeights = this->weights[layer];
+        MyMatrix<double>& layerGradients = weightGradients[layer];
         const MyVector<double>& previous = activations[layer];
         const size_t countOfOutputs = layerWeights.getCountOfRows();
         const size_t countOfInputs = layerWeights.getCountOfCols();
 
         for (size_t i = 0; i < countOfOutputs; i++) {
             biasGradients[layer][i] += delta[i];
-            MyVector<double>& neuronGradients = weightGradients[layer][i];
             for (size_t j = 0; j < countOfInputs; j++) {
-                neuronGradients[j] += delta[i] * previous[j];
+                layerGradients(i, j) += delta[i] * previous[j];
             }
         }
 
@@ -124,7 +124,7 @@ void ClassificationMLP::clearGradients(
         for (size_t i = 0; i < layerGradients.getCountOfRows(); i++) {
             biasGradients[l][i] = 0;
             for (size_t j = 0; j < layerGradients.getCountOfCols(); j++) {
-                layerGradients[i][j] = 0;
+                layerGradients(i, j) = 0;
             }
         }
     }
@@ -239,13 +239,11 @@ void ClassificationMLP::fit(const MyMatrix<double>& inputs,
                     this->biases[l][i] -= this->learningRate
                         * biasGradients[l][i] / countOfBatchRows;
 
-                    MyVector<double>& neuronWeights = layerWeights[i];
-                    const MyVector<double>& neuronGradients = layerGradients[i];
                     for (size_t j = 0; j < layerWeights.getCountOfCols(); j++) {
                         const double gradient =
-                            neuronGradients[j] / countOfBatchRows
-                            + this->regularization * neuronWeights[j];
-                        neuronWeights[j] -= this->learningRate * gradient;
+                            layerGradients(i, j) / countOfBatchRows
+                            + this->regularization * layerWeights(i, j);
+                        layerWeights(i, j) -= this->learningRate * gradient;
                     }
                 }
             }
