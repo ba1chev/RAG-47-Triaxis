@@ -4,6 +4,7 @@
 #include "src/classification/classification_naive_bayes/ClassificationNaiveBayes.h"
 #include "src/classification/classification_softmax_regression/ClassificationSoftmaxRegression.h"
 #include "src/classification/classification_mlp/ClassificationMLP.h"
+#include "src/classification/classification_most_frequent/ClassificationMostFrequent.h"
 
 #include <stdexcept>
 
@@ -99,6 +100,9 @@ ClassificationBase* ClassificationFactory::create(ClassificationType type,
 
             return new ClassificationMLP(hiddenLayerSizes, learningRate,
                 countOfEpochs, batchSize, regularization, seed);
+        }
+        case ClassificationType::ClassificationMostFrequent: {
+            return new ClassificationMostFrequent();
         }
         default: {
             throw std::runtime_error("Not supported type");
