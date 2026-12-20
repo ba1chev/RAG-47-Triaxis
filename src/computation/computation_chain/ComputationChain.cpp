@@ -1,7 +1,7 @@
-#include "src/computation/computation_chain/ComputationChain.h"
-
 #include <stdexcept>
 #include <utility>
+
+#include "src/computation/computation_chain/ComputationChain.h"
 
 
 ComputationChain::ComputationChain(
