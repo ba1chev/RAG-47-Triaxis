@@ -3,12 +3,12 @@
 #include <cstdint>
 #include "src/utils/my_string/MyString.h"
 #include "src/utils/my_vector/MyVector.hpp"
-#include "src/serealization/serialization_file/SerializationFileBase.h"
+#include "src/serialization/serialization_file/SerializationFileBase.h"
 
 
 class SerializationFileCSV: public SerializationFileBase {
 public:
-    SerializationFileCSV(const MyString& fileName, 
+    SerializationFileCSV(const MyString& fileName,
         const MyVector<uint8_t>& data);
 
     void serialize() const override;
