@@ -20,8 +20,6 @@ ClassificationKNN::ClassificationKNN(const size_t k,
 
 void ClassificationKNN::fit(const MyMatrix<double>& inputs,
     const MyVector<size_t>& labels) {
-    this->validate(inputs, labels);
-
     size_t maxLabel = 0;
     for (size_t i = 0; i < labels.getSize(); i++) {
         if (labels[i] > maxLabel) {
