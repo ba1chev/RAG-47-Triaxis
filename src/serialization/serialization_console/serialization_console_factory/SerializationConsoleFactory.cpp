@@ -1,7 +1,7 @@
-#include "src/serealization/serialization_console/serialization_console_csv/SerializationConsoleCSV.h"
-#include "src/serealization/serialization_console/serialization_console_txt/SerializationConsoleTXT.h"
-#include "src/serealization/serialization_console/serialization_console_json/SerializationConsoleJSON.h"
-#include "src/serealization/serialization_console/serialization_console_factory/SerializationConsoleFactory.h"
+#include "src/serialization/serialization_console/serialization_console_csv/SerializationConsoleCSV.h"
+#include "src/serialization/serialization_console/serialization_console_txt/SerializationConsoleTXT.h"
+#include "src/serialization/serialization_console/serialization_console_json/SerializationConsoleJSON.h"
+#include "src/serialization/serialization_console/serialization_console_factory/SerializationConsoleFactory.h"
 
 #include <stdexcept>
 
