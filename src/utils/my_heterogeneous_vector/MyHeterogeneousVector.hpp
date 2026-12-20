@@ -21,7 +21,7 @@ private:
 
 public:
     MyHeterogeneousVector();
-    MyHeterogeneousVector(const size_t capacity);
+    explicit MyHeterogeneousVector(const size_t capacity);
     MyHeterogeneousVector(const MyHeterogeneousVector& other);
     MyHeterogeneousVector(MyHeterogeneousVector&& other) noexcept;
     MyHeterogeneousVector& operator = (const MyHeterogeneousVector& other);
