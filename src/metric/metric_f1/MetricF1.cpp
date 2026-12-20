@@ -12,6 +12,7 @@ double MetricF1::evaluate(const MetricConfusionMatrix& confusionMatrix) const {
         MetricPrecision(this->label).evaluate(confusionMatrix);
     const double recall = MetricRecall(this->label).evaluate(confusionMatrix);
 
+    // returning zero when both precision and recall are zero
     if (precision + recall == 0) {
         return 0;
     }
