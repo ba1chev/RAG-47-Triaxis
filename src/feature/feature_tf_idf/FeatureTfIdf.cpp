@@ -1,8 +1,8 @@
-#include "src/feature/feature_tf_idf/FeatureTfIdf.h"
-
 #include <cmath>
 #include <stdexcept>
 #include <utility>
+
+#include "src/feature/feature_tf_idf/FeatureTfIdf.h"
 
 
 FeatureTfIdf::FeatureTfIdf(const size_t maxNGramSize,
