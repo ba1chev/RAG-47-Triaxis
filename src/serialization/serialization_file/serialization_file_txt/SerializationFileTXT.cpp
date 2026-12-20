@@ -14,6 +14,7 @@ void SerializationFileTXT::serialize() const {
         throw std::runtime_error("Cannot open file for serialization");
     }
 
+    // writing every byte as a number rather than a character, separated by spaces
     for (size_t i = 0; i < this->data.getSize(); i++) {
         if (i > 0) {
             file << ' ';
