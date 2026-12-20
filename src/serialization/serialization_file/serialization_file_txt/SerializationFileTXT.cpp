@@ -1,10 +1,10 @@
-#include "src/serealization/serialization_file/serialization_file_txt/SerializationFileTXT.h"
+#include "src/serialization/serialization_file/serialization_file_txt/SerializationFileTXT.h"
 
 #include <fstream>
 #include <stdexcept>
 
 
-SerializationFileTXT::SerializationFileTXT(const MyString& fileName, 
+SerializationFileTXT::SerializationFileTXT(const MyString& fileName,
     const MyVector<uint8_t>& data): SerializationFileBase(fileName, data) {
 }
 
