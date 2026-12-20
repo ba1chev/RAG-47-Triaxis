@@ -1,8 +1,8 @@
-#include "src/classification/classification_naive_bayes/ClassificationNaiveBayes.h"
-
 #include <cmath>
 #include <stdexcept>
 #include <utility>
+
+#include "src/classification/classification_naive_bayes/ClassificationNaiveBayes.h"
 
 
 void ClassificationNaiveBayes::validateWordCounts(
