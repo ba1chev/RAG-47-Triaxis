@@ -13,6 +13,7 @@ MyVector<size_t> ComputationJoint::encode(const MyMatrix<size_t>& labels,
     MyVector<size_t> jointLabels(labels.getCountOfRows());
     for (size_t i = 0; i < labels.getCountOfRows(); i++) {
         size_t jointLabel = 0;
+        // encoding the profile as a mixed-radix number with one digit per axis
         for (size_t k = 0; k < countsOfClasses.getSize(); k++) {
             jointLabel = jointLabel * countsOfClasses[k] + labels(i, k);
         }
@@ -30,6 +31,7 @@ MyVector<size_t> ComputationJoint::decode(const size_t jointLabel) const {
         profile.pushBack(0);
     }
 
+    // decoding the digits from the last axis back to the first
     size_t remaining = jointLabel;
     for (size_t k = countOfAxes; k > 0; k--) {
         profile[k - 1] = remaining % this->countsOfClasses[k - 1];
@@ -41,11 +43,13 @@ MyVector<size_t> ComputationJoint::decode(const size_t jointLabel) const {
 
 void ComputationJoint::fit(const MyMatrix<double>& inputs,
     const MyMatrix<size_t>& labels) {
+    // counting the classes of every axis to get the radixes
     MyVector<size_t> newCountsOfClasses(labels.getCountOfCols());
     for (size_t k = 0; k < labels.getCountOfCols(); k++) {
         newCountsOfClasses.pushBack(this->countClasses(labels, k));
     }
 
+    // training a copy on the joint labels so a failure keeps the old model
     MyHeterogeneousVector<ClassificationBase> trained(this->classifications);
     trained[0].train(inputs, this->encode(labels, newCountsOfClasses));
 
@@ -59,6 +63,7 @@ MyVector<size_t> ComputationJoint::predict(
         throw std::runtime_error("Model is not trained");
     }
 
+    // decoding the joint prediction back into a profile
     return this->decode(this->classifications[0].predict(input));
 }
 
