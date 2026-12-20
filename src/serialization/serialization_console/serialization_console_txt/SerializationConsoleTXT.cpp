@@ -13,7 +13,7 @@ void SerializationConsoleTXT::serialize() const {
         }
         std::cout << static_cast<unsigned int>(this->data[i]);
     }
-    std::cout << '\n';
+    std::cout << std::endl;
 }
 
 SerializationConsoleType SerializationConsoleTXT::getConsoleType() const {
