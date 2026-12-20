@@ -8,6 +8,7 @@
 MyVector<double> ClassificationSoftmaxRegression::computeScores(
     const MyVector<double>& input) const {
     MyVector<double> scores(this->countOfClasses);
+    // computing the linear score of each class as bias plus weights times input
     for (size_t c = 0; c < this->countOfClasses; c++) {
         const MyVector<double>& classWeights = this->weights[c];
         double score = this->biases[c];
@@ -24,6 +25,7 @@ MyVector<double> ClassificationSoftmaxRegression::computeProbabilities(
     const MyVector<double>& input) const {
     MyVector<double> probabilities = this->computeScores(input);
 
+    // finding the max score to subtract it and keep exp from overflowing
     double maxScore = probabilities[0];
     for (size_t c = 1; c < this->countOfClasses; c++) {
         if (probabilities[c] > maxScore) {
@@ -37,6 +39,7 @@ MyVector<double> ClassificationSoftmaxRegression::computeProbabilities(
         sum += probabilities[c];
     }
 
+    // normalizing so the probabilities sum to one
     for (size_t c = 0; c < this->countOfClasses; c++) {
         probabilities[c] /= sum;
     }
@@ -46,6 +49,7 @@ MyVector<double> ClassificationSoftmaxRegression::computeProbabilities(
 
 void ClassificationSoftmaxRegression::shuffle(MyVector<size_t>& indices,
     std::mt19937& generator) const {
+    // shuffling with fisher-yates so the order depends only on the seed
     for (size_t i = indices.getSize(); i > 1; i--) {
         const size_t j = generator() % i;
         std::swap(indices[i - 1], indices[j]);
@@ -86,6 +90,7 @@ void ClassificationSoftmaxRegression::fit(const MyMatrix<double>& inputs,
     const size_t countOfClasses = this->countClasses(labels);
     const size_t countOfFeatures = inputs.getCountOfCols();
 
+    // starting from zero weights and biases
     this->countOfClasses = countOfClasses;
     this->countOfFeatures = countOfFeatures;
     this->weights = MyMatrix<double>(countOfClasses, countOfFeatures);
@@ -94,6 +99,7 @@ void ClassificationSoftmaxRegression::fit(const MyMatrix<double>& inputs,
         this->biases.pushBack(0);
     }
 
+    // allocating the gradient buffers once for all mini-batches
     MyMatrix<double> weightGradients(countOfClasses, countOfFeatures);
     MyVector<double> biasGradients = this->biases;
 
@@ -102,15 +108,19 @@ void ClassificationSoftmaxRegression::fit(const MyMatrix<double>& inputs,
         indices.pushBack(i);
     }
 
+    // seeding the generator so training is deterministic
     std::mt19937 generator(this->seed);
     for (size_t epoch = 0; epoch < this->countOfEpochs; epoch++) {
         this->shuffle(indices, generator);
 
+        // walking over the shuffled rows one mini-batch at a time
         for (size_t start = 0; start < countOfRows; start += this->batchSize) {
+            // cutting the last batch short when the rows run out
             const size_t end = countOfRows - start > this->batchSize
                 ? start + this->batchSize
                 : countOfRows;
 
+            // clearing the gradients left from the previous batch
             for (size_t c = 0; c < countOfClasses; c++) {
                 biasGradients[c] = 0;
                 for (size_t j = 0; j < countOfFeatures; j++) {
@@ -124,6 +134,7 @@ void ClassificationSoftmaxRegression::fit(const MyMatrix<double>& inputs,
                 const MyVector<double> probabilities =
                     this->computeProbabilities(input);
 
+                // using probability minus one-hot label as the gradient
                 for (size_t c = 0; c < countOfClasses; c++) {
                     const double error =
                         probabilities[c] - (c == label ? 1.0 : 0.0);
@@ -134,6 +145,7 @@ void ClassificationSoftmaxRegression::fit(const MyMatrix<double>& inputs,
                 }
             }
 
+            // averaging the gradients and adding l2 only to the weights
             const double countOfBatchRows = (double)(end - start);
             for (size_t c = 0; c < countOfClasses; c++) {
                 this->biases[c] -=
@@ -161,6 +173,7 @@ size_t ClassificationSoftmaxRegression::predict(
             "Input size does not match count of features");
     }
 
+    // comparing raw scores because softmax does not change the argmax
     const MyVector<double> scores = this->computeScores(input);
 
     size_t result = 0;
