@@ -1,8 +1,8 @@
-#include "src/classification/classification_mlp/ClassificationMLP.h"
-
 #include <cmath>
 #include <stdexcept>
 #include <utility>
+
+#include "src/classification/classification_mlp/ClassificationMLP.h"
 
 
 void ClassificationMLP::initialize(std::mt19937& generator) {
