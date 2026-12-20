@@ -1,7 +1,7 @@
-#include "src/serialization/serialization_file/serialization_file_json/SerializationFileJSON.h"
-
 #include <fstream>
 #include <stdexcept>
+
+#include "src/serialization/serialization_file/serialization_file_json/SerializationFileJSON.h"
 
 
 SerializationFileJSON::SerializationFileJSON(const MyString& fileName,
