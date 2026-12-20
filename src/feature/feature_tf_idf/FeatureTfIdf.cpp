@@ -16,11 +16,13 @@ FeatureTfIdf::FeatureTfIdf(const size_t maxNGramSize,
 }
 
 void FeatureTfIdf::learn(const MyVector<MyString>& questions) {
+    // counting the document frequency of every term
     MyHashMap<MyString, size_t> documentFrequencies;
     MyVector<MyString> terms;
     for (size_t i = 0; i < questions.getSize(); i++) {
         const MyVector<MyString> tokens = this->tokenizer.tokenize(questions[i]);
 
+        // counting each term once per question for the document frequency
         MyHashMap<MyString, bool> seen;
         for (size_t j = 0; j < tokens.getSize(); j++) {
             if (seen.contains(tokens[j])) {
@@ -28,6 +30,7 @@ void FeatureTfIdf::learn(const MyVector<MyString>& questions) {
             }
             seen[tokens[j]] = true;
 
+            // remembering the terms in order of first appearance
             if (!documentFrequencies.contains(tokens[j])) {
                 terms.pushBack(tokens[j]);
             }
@@ -35,6 +38,7 @@ void FeatureTfIdf::learn(const MyVector<MyString>& questions) {
         }
     }
 
+    // building the vocabulary from the terms that appear in enough questions
     const double countOfQuestions = (double)questions.getSize();
     MyHashMap<MyString, size_t> newVocabulary;
     MyVector<double> newInverseDocumentFrequencies;
@@ -44,6 +48,7 @@ void FeatureTfIdf::learn(const MyVector<MyString>& questions) {
             continue;
         }
 
+        // using the smoothed idf ln((1 + n) / (1 + df)) + 1
         newVocabulary[terms[i]] = newInverseDocumentFrequencies.getSize();
         newInverseDocumentFrequencies.pushBack(
             std::log((1 + countOfQuestions) / (1 + (double)documentFrequency))
@@ -54,6 +59,7 @@ void FeatureTfIdf::learn(const MyVector<MyString>& questions) {
         throw std::invalid_argument("Vocabulary is empty");
     }
 
+    // replacing the state only after the whole vocabulary is built
     this->vocabulary = std::move(newVocabulary);
     this->inverseDocumentFrequencies = std::move(newInverseDocumentFrequencies);
 }
@@ -69,6 +75,7 @@ MyVector<double> FeatureTfIdf::transform(const MyString& question) const {
         result.pushBack(0);
     }
 
+    // counting the term frequencies of the known terms
     const MyVector<MyString> tokens = this->tokenizer.tokenize(question);
     for (size_t i = 0; i < tokens.getSize(); i++) {
         if (this->vocabulary.contains(tokens[i])) {
@@ -76,12 +83,14 @@ MyVector<double> FeatureTfIdf::transform(const MyString& question) const {
         }
     }
 
+    // weighting by idf and accumulating the squared norm
     double squaredNorm = 0;
     for (size_t j = 0; j < countOfFeatures; j++) {
         result[j] *= this->inverseDocumentFrequencies[j];
         squaredNorm += result[j] * result[j];
     }
 
+    // normalizing to unit length unless no known term was found
     if (squaredNorm > 0) {
         const double norm = std::sqrt(squaredNorm);
         for (size_t j = 0; j < countOfFeatures; j++) {
