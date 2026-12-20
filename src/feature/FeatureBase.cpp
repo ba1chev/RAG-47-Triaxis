@@ -18,6 +18,7 @@ MyMatrix<double> FeatureBase::transformAll(
     const MyVector<MyString>& questions) const {
     this->validate(questions);
 
+    // stacking the feature vectors of all questions as matrix rows
     MyMatrix<double> result(questions.getSize(), this->getCountOfFeatures());
     for (size_t i = 0; i < questions.getSize(); i++) {
         const MyVector<double> features = this->transform(questions[i]);
