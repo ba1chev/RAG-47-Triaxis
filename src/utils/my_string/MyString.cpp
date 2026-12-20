@@ -1,10 +1,10 @@
-#include "src/utils/my_string/MyString.h"
-
 #include <cctype>
 #include <cstdint>
 #include <cstring>
 #include <stdexcept>
 #include <utility>
+
+#include "src/utils/my_string/MyString.h"
 
 
 void MyString::free() {
