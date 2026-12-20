@@ -1,9 +1,9 @@
+#include <cstdint>
+#include <stdexcept>
+
 #include "src/serialization/serialization_factory/SerializationFactory.h"
 #include "src/serialization/serialization_file/serialization_file_factory/SerializationFileFactory.h"
 #include "src/serialization/serialization_console/serialization_console_factory/SerializationConsoleFactory.h"
-
-#include <cstdint>
-#include <stdexcept>
 
 
 MyVector<uint8_t> SerializationFactory::readData(std::istream& is) const {
