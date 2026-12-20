@@ -1,9 +1,9 @@
-#include "src/pipeline/Pipeline.h"
-
 #include <iomanip>
 #include <iostream>
 #include <stdexcept>
 #include <utility>
+
+#include "src/pipeline/Pipeline.h"
 
 
 Pipeline::Pipeline() = default;
