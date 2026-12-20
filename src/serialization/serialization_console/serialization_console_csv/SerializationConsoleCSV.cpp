@@ -13,7 +13,7 @@ void SerializationConsoleCSV::serialize() const {
         }
         std::cout << static_cast<unsigned int>(this->data[i]);
     }
-    std::cout << '\n';
+    std::cout << std::endl;
 }
 
 SerializationConsoleType SerializationConsoleCSV::getConsoleType() const {
