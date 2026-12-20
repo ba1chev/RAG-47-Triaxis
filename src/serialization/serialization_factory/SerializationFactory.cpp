@@ -7,6 +7,7 @@
 
 
 MyVector<uint8_t> SerializationFactory::readData(std::istream& is) const {
+    // reading the count of bytes followed by the bytes themselves
     MyVector<uint8_t> data;
     size_t dataSize = 0;
     is >> dataSize;
@@ -27,6 +28,7 @@ SerializationBase* SerializationFactory::create(SerializationType type,
     std::istream& is) const {
     switch (type) {
         case SerializationType::SerializationFile: {
+            // reading the file name, the data and the file format
             MyString fileName;
             is >> fileName;
             MyVector<uint8_t> data = this->readData(is);
@@ -40,12 +42,14 @@ SerializationBase* SerializationFactory::create(SerializationType type,
             SerializationFileType serializationFileType =
                 (SerializationFileType)serializationFileTypeInt;
 
+            // creating the file serializer through its factory
             SerializationFileFactory serializationFileFactory;
             return serializationFileFactory.create(
                 serializationFileType, fileName, data
             );
         }
         case SerializationType::SerializationConsole: {
+            // reading the data and the console format
             MyVector<uint8_t> data = this->readData(is);
 
             int serializationConsoleTypeInt = 0;
@@ -57,6 +61,7 @@ SerializationBase* SerializationFactory::create(SerializationType type,
             SerializationConsoleType serializationConsoleType =
                 (SerializationConsoleType)serializationConsoleTypeInt;
 
+            // creating the console serializer through its factory
             SerializationConsoleFactory serializationConsoleFactory;
             return serializationConsoleFactory.create(
                 serializationConsoleType, data
