@@ -1,8 +1,8 @@
-#include "src/feature/feature_tokenizer/FeatureTokenizer.h"
-
 #include <cctype>
 #include <stdexcept>
 #include <utility>
+
+#include "src/feature/feature_tokenizer/FeatureTokenizer.h"
 
 
 FeatureTokenizer::FeatureTokenizer(const size_t maxNGramSize) {
