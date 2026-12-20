@@ -21,7 +21,7 @@ private:
 
 public:
     MyVector();
-    MyVector(const size_t capacity);
+    explicit MyVector(const size_t capacity);
     MyVector(const MyVector& other);
     MyVector(MyVector&& other) noexcept;
     MyVector& operator = (const MyVector& other);
