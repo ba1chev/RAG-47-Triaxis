@@ -6,8 +6,10 @@
 
 MyVector<uint8_t> DeserializationConsoleCSV::deserialize() const {
     MyVector<uint8_t> data;
+    // skipping leftover whitespace so reading starts on the next non-empty line
     std::cin >> std::ws;
 
+    // reading the first value and then a comma before every next value until the end of the line
     this->skipSpaces(std::cin);
     if (!this->isEnd(std::cin)) {
         data.pushBack(this->readByte(std::cin));
@@ -22,6 +24,7 @@ MyVector<uint8_t> DeserializationConsoleCSV::deserialize() const {
         }
     }
 
+    // consuming the newline so the next read starts on a fresh line
     if (std::cin.peek() == '\n') {
         std::cin.get();
     }
