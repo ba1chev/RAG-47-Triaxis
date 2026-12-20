@@ -7,13 +7,11 @@
 
 
 class MetricBase {
-protected:
-    virtual double evaluate(
-        const MetricConfusionMatrix& confusionMatrix) const = 0;
-
 public:
     double compute(const MyVector<size_t>& predictions,
         const MyVector<size_t>& labels) const;
+    virtual double evaluate(
+        const MetricConfusionMatrix& confusionMatrix) const = 0;
 
     virtual MetricType getType() const = 0;
     virtual MetricBase* clone() const = 0;
