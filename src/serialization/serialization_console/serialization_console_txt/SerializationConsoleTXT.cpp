@@ -7,6 +7,7 @@ SerializationConsoleTXT::SerializationConsoleTXT(const MyVector<uint8_t>& data):
 }
 
 void SerializationConsoleTXT::serialize() const {
+    // writing every byte as a number rather than a character, separated by spaces
     for (size_t i = 0; i < this->data.getSize(); i++) {
         if (i > 0) {
             std::cout << " ";
