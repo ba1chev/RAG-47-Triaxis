@@ -6,6 +6,7 @@
 
 
 void ClassificationMLP::initialize(std::mt19937& generator) {
+    // collecting the sizes of the input, hidden and output layers
     MyVector<size_t> layerSizes(this->hiddenLayerSizes.getSize() + 2);
     layerSizes.pushBack(this->countOfFeatures);
     for (size_t l = 0; l < this->hiddenLayerSizes.getSize(); l++) {
@@ -20,12 +21,14 @@ void ClassificationMLP::initialize(std::mt19937& generator) {
     for (size_t l = 0; l < countOfLayers; l++) {
         const size_t countOfInputs = layerSizes[l];
         const size_t countOfOutputs = layerSizes[l + 1];
+        // using the he uniform limit sqrt(6 / fan-in) which suits relu layers
         const double limit = std::sqrt(6.0 / (double)countOfInputs);
 
         MyMatrix<double> layerWeights(countOfOutputs, countOfInputs);
         MyVector<double> layerBiases(countOfOutputs);
         for (size_t i = 0; i < countOfOutputs; i++) {
             for (size_t j = 0; j < countOfInputs; j++) {
+                // scaling a uniform number in [0, 1] to [-limit, limit]
                 const double uniform =
                     (double)generator() / (double)std::mt19937::max();
                 layerWeights(i, j) = (2 * uniform - 1) * limit;
@@ -44,6 +47,7 @@ void ClassificationMLP::initialize(std::mt19937& generator) {
 MyVector<MyVector<double>> ClassificationMLP::forward(
     const MyVector<double>& input) const {
     const size_t countOfLayers = this->weights.getSize();
+    // keeping the activations of every layer because backpropagation needs them
     MyVector<MyVector<double>> activations(countOfLayers + 1);
     activations.pushBack(input);
 
@@ -60,12 +64,14 @@ MyVector<MyVector<double>> ClassificationMLP::forward(
             for (size_t j = 0; j < layerWeights.getCountOfCols(); j++) {
                 value += neuronWeights[j] * previous[j];
             }
+            // applying relu on the hidden layers only
             if (!isOutputLayer && value < 0) {
                 value = 0;
             }
             current.pushBack(value);
         }
 
+        // turning the output scores into probabilities
         if (isOutputLayer) {
             this->softmax(current);
         }
@@ -80,6 +86,7 @@ void ClassificationMLP::backward(
     MyVector<MyMatrix<double>>& weightGradients,
     MyVector<MyVector<double>>& biasGradients) const {
     const size_t countOfLayers = this->weights.getSize();
+    // starting from probability minus one-hot label as the output delta
     MyVector<double> delta = activations[countOfLayers];
     delta[label] -= 1;
 
@@ -91,6 +98,7 @@ void ClassificationMLP::backward(
         const size_t countOfOutputs = layerWeights.getCountOfRows();
         const size_t countOfInputs = layerWeights.getCountOfCols();
 
+        // accumulating the gradients of this layer from its delta and inputs
         for (size_t i = 0; i < countOfOutputs; i++) {
             biasGradients[layer][i] += delta[i];
             for (size_t j = 0; j < countOfInputs; j++) {
@@ -98,10 +106,12 @@ void ClassificationMLP::backward(
             }
         }
 
+        // stopping at the first layer because the input needs no delta
         if (layer == 0) {
             break;
         }
 
+        // propagating the delta back through the weights and relu derivative
         MyVector<double> previousDelta(countOfInputs);
         for (size_t j = 0; j < countOfInputs; j++) {
             double value = 0;
@@ -131,6 +141,7 @@ void ClassificationMLP::clearGradients(
 }
 
 void ClassificationMLP::softmax(MyVector<double>& scores) const {
+    // finding the max score to subtract it and keep exp from overflowing
     double maxScore = scores[0];
     for (size_t c = 1; c < scores.getSize(); c++) {
         if (scores[c] > maxScore) {
@@ -151,6 +162,7 @@ void ClassificationMLP::softmax(MyVector<double>& scores) const {
 
 void ClassificationMLP::shuffle(MyVector<size_t>& indices,
     std::mt19937& generator) const {
+    // shuffling with fisher-yates so the order depends only on the seed
     for (size_t i = indices.getSize(); i > 1; i--) {
         const size_t j = generator() % i;
         std::swap(indices[i - 1], indices[j]);
@@ -203,9 +215,11 @@ void ClassificationMLP::fit(const MyMatrix<double>& inputs,
     this->countOfClasses = this->countClasses(labels);
     this->countOfFeatures = inputs.getCountOfCols();
 
+    // seeding the generator so initialization and shuffling are deterministic
     std::mt19937 generator(this->seed);
     this->initialize(generator);
 
+    // copying the parameters to get gradient buffers of the same shapes
     MyVector<MyMatrix<double>> weightGradients = this->weights;
     MyVector<MyVector<double>> biasGradients = this->biases;
     const size_t countOfLayers = this->weights.getSize();
@@ -218,12 +232,15 @@ void ClassificationMLP::fit(const MyMatrix<double>& inputs,
     for (size_t epoch = 0; epoch < this->countOfEpochs; epoch++) {
         this->shuffle(indices, generator);
 
+        // walking over the shuffled rows one mini-batch at a time
         for (size_t start = 0; start < countOfRows; start += this->batchSize) {
+            // cutting the last batch short when the rows run out
             const size_t end = countOfRows - start > this->batchSize
                 ? start + this->batchSize
                 : countOfRows;
 
             this->clearGradients(weightGradients, biasGradients);
+            // accumulating the gradients of every row in the batch
             for (size_t i = start; i < end; i++) {
                 const MyVector<MyVector<double>> activations =
                     this->forward(inputs[indices[i]]);
@@ -231,6 +248,7 @@ void ClassificationMLP::fit(const MyMatrix<double>& inputs,
                     weightGradients, biasGradients);
             }
 
+            // averaging the gradients and adding l2 only to the weights
             const double countOfBatchRows = (double)(end - start);
             for (size_t l = 0; l < countOfLayers; l++) {
                 MyMatrix<double>& layerWeights = this->weights[l];
