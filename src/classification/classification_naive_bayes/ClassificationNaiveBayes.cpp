@@ -86,8 +86,6 @@ ClassificationNaiveBayes::ClassificationNaiveBayes(const double alpha) {
 
 void ClassificationNaiveBayes::fit(const MyMatrix<double>& inputs,
     const MyVector<size_t>& labels) {
-    this->validate(inputs, labels);
-
     const size_t countOfRows = inputs.getCountOfRows();
     for (size_t i = 0; i < countOfRows; i++) {
         this->validateWordCounts(inputs[i]);
