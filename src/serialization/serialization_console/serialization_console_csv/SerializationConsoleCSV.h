@@ -2,7 +2,7 @@
 
 #include <cstdint>
 #include "src/utils/my_vector/MyVector.hpp"
-#include "src/serealization/serialization_console/SerializationConsoleBase.h"
+#include "src/serialization/serialization_console/SerializationConsoleBase.h"
 
 
 class SerializationConsoleCSV: public SerializationConsoleBase {
