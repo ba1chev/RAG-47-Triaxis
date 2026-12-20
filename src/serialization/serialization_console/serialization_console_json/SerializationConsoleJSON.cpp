@@ -7,6 +7,7 @@ SerializationConsoleJSON::SerializationConsoleJSON(const MyVector<uint8_t>& data
 }
 
 void SerializationConsoleJSON::serialize() const {
+    // writing every byte as a number rather than a character inside a JSON array
     std::cout << '[';
     for (size_t i = 0; i < this->data.getSize(); i++) {
         if (i > 0) {
