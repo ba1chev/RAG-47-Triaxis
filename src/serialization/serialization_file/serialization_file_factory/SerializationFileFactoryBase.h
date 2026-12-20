@@ -3,8 +3,8 @@
 #include <cstdint>
 #include "src/utils/my_string/MyString.h"
 #include "src/utils/my_vector/MyVector.hpp"
-#include "src/serealization/serialization_file/SerializationFileBase.h"
-#include "src/serealization/serialization_file/SerializationFileType.h"
+#include "src/serialization/serialization_file/SerializationFileBase.h"
+#include "src/serialization/serialization_file/SerializationFileType.h"
 
 
 class SerializationFileFactoryBase {
