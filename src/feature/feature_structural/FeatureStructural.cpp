@@ -1,7 +1,7 @@
-#include "src/feature/feature_structural/FeatureStructural.h"
-
 #include <cctype>
 #include <stdexcept>
+
+#include "src/feature/feature_structural/FeatureStructural.h"
 
 
 FeatureStructural::FeatureStructural() {
