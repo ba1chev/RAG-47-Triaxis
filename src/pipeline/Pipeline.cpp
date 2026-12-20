@@ -113,7 +113,7 @@ void Pipeline::printResults(const MyMatrix<double>& results) const {
             std::cout << std::setw(6) << "axis " << k << " m" << m;
         }
     }
-    std::cout << std::setw(10) << "exact" << '\n';
+    std::cout << std::setw(10) << "exact" << std::endl;
 
     std::cout << std::fixed << std::setprecision(4);
     for (size_t i = 0; i < results.getCountOfRows(); i++) {
@@ -123,7 +123,7 @@ void Pipeline::printResults(const MyMatrix<double>& results) const {
         for (size_t j = 0; j < results.getCountOfCols(); j++) {
             std::cout << std::setw(10) << results(i, j);
         }
-        std::cout << '\n';
+        std::cout << std::endl;
     }
     std::cout << std::defaultfloat;
 }
