@@ -1,7 +1,7 @@
-#include "src/metric/metric_confusion_matrix/MetricConfusionMatrix.h"
-
 #include <stdexcept>
 #include <utility>
+
+#include "src/metric/metric_confusion_matrix/MetricConfusionMatrix.h"
 
 
 MetricConfusionMatrix::MetricConfusionMatrix(
