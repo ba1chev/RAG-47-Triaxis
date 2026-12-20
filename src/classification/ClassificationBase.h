@@ -10,6 +10,7 @@ class ClassificationBase {
 protected:
     void validate(const MyMatrix<double>& inputs,
         const MyVector<size_t>& labels) const;
+    size_t countClasses(const MyVector<size_t>& labels) const;
     virtual void fit(const MyMatrix<double>& inputs,
         const MyVector<size_t>& labels) = 0;
 
