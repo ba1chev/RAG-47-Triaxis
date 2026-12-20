@@ -1,6 +1,6 @@
-#include "src/serialization/serialization_console/serialization_console_json/SerializationConsoleJSON.h"
-
 #include <iostream>
+
+#include "src/serialization/serialization_console/serialization_console_json/SerializationConsoleJSON.h"
 
 
 SerializationConsoleJSON::SerializationConsoleJSON(const MyVector<uint8_t>& data): SerializationConsoleBase(data) {
