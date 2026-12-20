@@ -9,7 +9,9 @@
 class DeserializationBase {
 protected:
     bool isEnd(std::istream& is) const;
+    bool isEndOfFile(std::istream& is) const;
     void skipSpaces(std::istream& is) const;
+    void skipSpacesAndNewLines(std::istream& is) const;
     uint8_t readByte(std::istream& is) const;
 
 public:
