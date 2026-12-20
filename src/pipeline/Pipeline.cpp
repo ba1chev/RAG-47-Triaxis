@@ -43,41 +43,85 @@ MyVector<size_t> Pipeline::decodeLabels(const MyVector<uint8_t>& data) const {
     return labels;
 }
 
-MyVector<uint8_t> Pipeline::encodePredictions(const size_t modelIndex) const {
-    if (modelIndex >= this->predictions.getCountOfRows()) {
+MyMatrix<size_t> Pipeline::appendColumn(const MyMatrix<size_t>& labels,
+    const MyVector<size_t>& column) const {
+    if (column.isEmpty()) {
+        throw std::runtime_error("Label data is empty");
+    }
+
+    const size_t countOfCols = labels.getCountOfCols();
+    if (countOfCols > 0 && labels.getCountOfRows() != column.getSize()) {
+        throw std::invalid_argument("Label axes must have the same size");
+    }
+
+    MyMatrix<size_t> result(column.getSize(), countOfCols + 1);
+    for (size_t i = 0; i < column.getSize(); i++) {
+        for (size_t k = 0; k < countOfCols; k++) {
+            result(i, k) = labels(i, k);
+        }
+        result(i, countOfCols) = column[i];
+    }
+
+    return result;
+}
+
+MyVector<uint8_t> Pipeline::encodePredictions(const size_t modelIndex,
+    const size_t axis) const {
+    if (modelIndex >= this->predictions.getSize()) {
         throw std::out_of_range("Pipeline model index out of range");
     }
 
-    const size_t countOfPredictions = this->predictions.getCountOfCols();
-    MyVector<uint8_t> data(countOfPredictions);
-    for (size_t j = 0; j < countOfPredictions; j++) {
-        const size_t prediction = this->predictions(modelIndex, j);
-        if (prediction > UINT8_MAX) {
+    const MyVector<size_t> column =
+        this->predictions[modelIndex].getColumn(axis);
+    MyVector<uint8_t> data(column.getSize());
+    for (size_t i = 0; i < column.getSize(); i++) {
+        if (column[i] > UINT8_MAX) {
             throw std::runtime_error("Prediction does not fit in a byte");
         }
-        data.pushBack((uint8_t)prediction);
+        data.pushBack((uint8_t)column[i]);
     }
 
     return data;
 }
 
+double Pipeline::computeExactProfileRate(const MyMatrix<size_t>& predictions,
+    const MyMatrix<size_t>& labels) const {
+    size_t countOfExact = 0;
+    for (size_t i = 0; i < labels.getCountOfRows(); i++) {
+        bool isExact = true;
+        for (size_t k = 0; k < labels.getCountOfCols(); k++) {
+            isExact = isExact && predictions(i, k) == labels(i, k);
+        }
+
+        if (isExact) {
+            countOfExact += 1;
+        }
+    }
+
+    return (double)countOfExact / (double)labels.getCountOfRows();
+}
+
 void Pipeline::printResults(const MyMatrix<double>& results) const {
-    const size_t countOfClassifications = this->classifications.getSize();
+    const size_t countOfComputations = this->computations.getSize();
+    const size_t countOfMetrics = this->metrics.getSize();
+    const size_t countOfAxes = this->testLabels.getCountOfCols();
 
     std::cout << std::setw(6) << "model" << std::setw(9) << "feature"
-        << std::setw(16) << "classification";
-    for (size_t m = 0; m < this->metrics.getSize(); m++) {
-        std::cout << std::setw(10) << "metric " << m;
+        << std::setw(13) << "computation";
+    for (size_t k = 0; k < countOfAxes; k++) {
+        for (size_t m = 0; m < countOfMetrics; m++) {
+            std::cout << std::setw(6) << "axis " << k << " m" << m;
+        }
     }
-    std::cout << '\n';
+    std::cout << std::setw(10) << "exact" << '\n';
 
     std::cout << std::fixed << std::setprecision(4);
     for (size_t i = 0; i < results.getCountOfRows(); i++) {
         std::cout << std::setw(6) << i
-            << std::setw(9) << i / countOfClassifications
-            << std::setw(16) << i % countOfClassifications;
-        for (size_t m = 0; m < results.getCountOfCols(); m++) {
-            std::cout << std::setw(11) << results(i, m);
+            << std::setw(9) << i / countOfComputations
+            << std::setw(13) << i % countOfComputations;
+        for (size_t j = 0; j < results.getCountOfCols(); j++) {
+            std::cout << std::setw(10) << results(i, j);
         }
         std::cout << '\n';
     }
@@ -110,8 +154,8 @@ void Pipeline::addDeserialization(DeserializationBase* deserialization) {
     this->deserializations.pushBack(deserialization);
 }
 
-void Pipeline::addClassification(ClassificationBase* classification) {
-    this->classifications.pushBack(classification);
+void Pipeline::addComputation(ComputationBase* computation) {
+    this->computations.pushBack(computation);
 }
 
 void Pipeline::load(const size_t deserializationIndex,
@@ -125,7 +169,8 @@ void Pipeline::load(const size_t deserializationIndex,
             return;
         }
         case PipelineDataType::PipelineDataTrainLabels: {
-            this->trainLabels = this->decodeLabels(data);
+            this->trainLabels =
+                this->appendColumn(this->trainLabels, this->decodeLabels(data));
             return;
         }
         case PipelineDataType::PipelineDataTestQuestions: {
@@ -133,7 +178,8 @@ void Pipeline::load(const size_t deserializationIndex,
             return;
         }
         case PipelineDataType::PipelineDataTestLabels: {
-            this->testLabels = this->decodeLabels(data);
+            this->testLabels =
+                this->appendColumn(this->testLabels, this->decodeLabels(data));
             return;
         }
         default: {
@@ -143,25 +189,25 @@ void Pipeline::load(const size_t deserializationIndex,
 }
 
 void Pipeline::train() {
-    if (this->features.isEmpty() || this->classifications.isEmpty()) {
+    if (this->features.isEmpty() || this->computations.isEmpty()) {
         throw std::runtime_error(
-            "Pipeline needs at least one feature and one classification");
+            "Pipeline needs at least one feature and one computation");
     }
 
-    MyHeterogeneousVector<ClassificationBase> newModels;
+    MyHeterogeneousVector<ComputationBase> newModels;
     for (size_t f = 0; f < this->features.getSize(); f++) {
         this->features[f].fit(this->trainQuestions);
         const MyMatrix<double> inputs =
             this->features[f].transformAll(this->trainQuestions);
 
-        for (size_t c = 0; c < this->classifications.getSize(); c++) {
-            newModels.pushBack(this->classifications[c]);
+        for (size_t c = 0; c < this->computations.getSize(); c++) {
+            newModels.pushBack(this->computations[c]);
             newModels[newModels.getSize() - 1].train(inputs, this->trainLabels);
         }
     }
 
     this->models = std::move(newModels);
-    this->predictions = MyMatrix<size_t>();
+    this->predictions = MyVector<MyMatrix<size_t>>();
 }
 
 void Pipeline::test() {
@@ -173,27 +219,45 @@ void Pipeline::test() {
         throw std::runtime_error("Pipeline needs at least one metric");
     }
 
-    const size_t countOfClassifications = this->classifications.getSize();
-    MyMatrix<size_t> newPredictions(this->models.getSize(),
-        this->testQuestions.getSize());
-    MyMatrix<double> results(this->models.getSize(), this->metrics.getSize());
+    const size_t countOfComputations = this->computations.getSize();
+    const size_t countOfMetrics = this->metrics.getSize();
+    const size_t countOfAxes = this->testLabels.getCountOfCols();
+
+    MyVector<MyMatrix<size_t>> newPredictions(this->models.getSize());
+    MyMatrix<double> results(this->models.getSize(),
+        countOfAxes * countOfMetrics + 1);
     for (size_t f = 0; f < this->features.getSize(); f++) {
         const MyMatrix<double> inputs =
             this->features[f].transformAll(this->testQuestions);
 
-        for (size_t c = 0; c < countOfClassifications; c++) {
-            const size_t modelIndex = f * countOfClassifications + c;
-            const MyVector<size_t> modelPredictions =
+        for (size_t c = 0; c < countOfComputations; c++) {
+            const size_t modelIndex = f * countOfComputations + c;
+            MyMatrix<size_t> modelPredictions =
                 this->models[modelIndex].predictAll(inputs);
 
-            for (size_t j = 0; j < modelPredictions.getSize(); j++) {
-                newPredictions(modelIndex, j) = modelPredictions[j];
+            if (modelPredictions.getCountOfRows()
+                    != this->testLabels.getCountOfRows()
+                || modelPredictions.getCountOfCols() != countOfAxes) {
+                throw std::invalid_argument(
+                    "Predictions must match the test labels");
             }
 
-            for (size_t m = 0; m < this->metrics.getSize(); m++) {
-                results(modelIndex, m) =
-                    this->metrics[m].compute(modelPredictions, this->testLabels);
+            for (size_t k = 0; k < countOfAxes; k++) {
+                const MyVector<size_t> predictedAxis =
+                    modelPredictions.getColumn(k);
+                const MyVector<size_t> labelAxis =
+                    this->testLabels.getColumn(k);
+
+                for (size_t m = 0; m < countOfMetrics; m++) {
+                    results(modelIndex, k * countOfMetrics + m) =
+                        this->metrics[m].compute(predictedAxis, labelAxis);
+                }
             }
+
+            results(modelIndex, countOfAxes * countOfMetrics) =
+                this->computeExactProfileRate(modelPredictions,
+                    this->testLabels);
+            newPredictions.pushBack(std::move(modelPredictions));
         }
     }
 
@@ -202,9 +266,9 @@ void Pipeline::test() {
 }
 
 void Pipeline::save(const size_t serializationIndex,
-    const size_t modelIndex) {
+    const size_t modelIndex, const size_t axis) {
     SerializationBase& serialization =
         this->serializations[serializationIndex];
-    serialization.setData(this->encodePredictions(modelIndex));
+    serialization.setData(this->encodePredictions(modelIndex, axis));
     serialization.serialize();
 }
