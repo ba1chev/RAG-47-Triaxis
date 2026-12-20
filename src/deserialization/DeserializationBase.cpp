@@ -1,7 +1,7 @@
-#include "src/deserialization/DeserializationBase.h"
-
 #include <cctype>
 #include <stdexcept>
+
+#include "src/deserialization/DeserializationBase.h"
 
 
 bool DeserializationBase::isEnd(std::istream& is) const {
