@@ -1,6 +1,7 @@
 #include "src/utils/my_string/MyString.h"
 
 #include <cctype>
+#include <cstdint>
 #include <cstring>
 #include <stdexcept>
 #include <utility>
@@ -143,6 +144,16 @@ const char* MyString::getData() const {
 
 size_t MyString::getSize() const {
     return this->size;
+}
+
+size_t MyString::getHash() const {
+    uint64_t hash = 14695981039346656037ULL;
+    for (size_t i = 0; i < this->size; i++) {
+        hash ^= (unsigned char)this->data[i];
+        hash *= 1099511628211ULL;
+    }
+
+    return (size_t)hash;
 }
 
 std::istream& operator >> (std::istream& is, MyString& str) {
