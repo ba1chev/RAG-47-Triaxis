@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <iostream>
+
 #include "src/metric/metric_factory/MetricFactoryBase.h"
 
 
