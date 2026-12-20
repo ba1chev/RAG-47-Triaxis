@@ -34,9 +34,11 @@ double cosineDistance(const MyVector<double>& left,
         rightNorm += right[i] * right[i];
     }
 
+    // treating a zero vector as maximally distant since it has no angle
     if (leftNorm == 0 || rightNorm == 0) {
         return 1;
     }
 
+    // turning the cosine similarity into a distance
     return 1 - dotProduct / (std::sqrt(leftNorm) * std::sqrt(rightNorm));
 }
