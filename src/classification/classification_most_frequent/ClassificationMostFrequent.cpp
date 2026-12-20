@@ -1,6 +1,6 @@
-#include "src/classification/classification_most_frequent/ClassificationMostFrequent.h"
-
 #include <stdexcept>
+
+#include "src/classification/classification_most_frequent/ClassificationMostFrequent.h"
 
 
 void ClassificationMostFrequent::fit(const MyMatrix<double>& inputs,
