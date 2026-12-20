@@ -1,6 +1,6 @@
-#include "src/feature/FeatureBase.h"
-
 #include <stdexcept>
+
+#include "src/feature/FeatureBase.h"
 
 
 void FeatureBase::validate(const MyVector<MyString>& questions) const {
